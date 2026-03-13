@@ -29,8 +29,11 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   // Demo hisob ma'lumotlari
-  const DEMO_PHONE = "+998 90 123 45 67";
-  const DEMO_PASSWORD = "admin";
+  const DEMO_ADMIN_PHONE = "+998 90 123 45 67";
+  const DEMO_ADMIN_PASSWORD = "admin";
+
+  const DEMO_USER_PHONE = "+998 91 765 43 21";
+  const DEMO_USER_PASSWORD = "user123";
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,10 +42,13 @@ export default function LoginPage() {
     // Tarmoq yuklanishini simulyatsiya qilish
     await new Promise(resolve => setTimeout(resolve, 1000));
 
-    if (phoneNumber === DEMO_PHONE && password === DEMO_PASSWORD) {
+    const isAdmin = phoneNumber === DEMO_ADMIN_PHONE && password === DEMO_ADMIN_PASSWORD;
+    const isUser = phoneNumber === DEMO_USER_PHONE && password === DEMO_USER_PASSWORD;
+
+    if (isAdmin || isUser) {
       toast({
         title: "Muvaffaqiyatli!",
-        description: "Kivo Hub boshqaruv paneliga xush kelibsiz.",
+        description: `Kivo Hub ${isAdmin ? 'admin' : 'foydalanuvchi'} paneliga xush kelibsiz.`,
       });
       router.push('/');
     } else {
@@ -56,8 +62,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4 md:p-8 gaming-gradient-bg">
-      <div className="flex w-full max-w-5xl overflow-hidden rounded-xl border border-white/5 bg-[#0d1515] shadow-2xl md:flex-row h-[600px]">
+    <div className="flex min-h-screen items-center justify-center p-4 md:p-8 gaming-gradient-bg font-body">
+      <div className="flex w-full max-w-5xl overflow-hidden rounded-xl border border-white/5 bg-[#0d1515] shadow-2xl md:flex-row h-[650px]">
         
         {/* Chap tomon: Brending */}
         <div className="relative hidden w-1/2 flex-col items-center justify-center bg-[#080c0c]/50 p-12 text-center md:flex border-r border-white/5">
@@ -67,7 +73,7 @@ export default function LoginPage() {
             </div>
             
             <div className="space-y-4">
-              <h1 className="text-4xl font-black tracking-tight text-white flex items-center justify-center gap-2">
+              <h1 className="text-4xl font-black tracking-tight text-white flex items-center justify-center gap-2 uppercase">
                 KIVO <span className="text-primary bg-primary/10 px-2 rounded">HUB</span>
               </h1>
               <p className="mx-auto max-w-[280px] text-sm font-medium leading-relaxed text-muted-foreground/80">
@@ -75,10 +81,17 @@ export default function LoginPage() {
               </p>
             </div>
 
-            <div className="mt-8 p-4 bg-primary/5 border border-primary/10 rounded-lg">
-              <p className="text-[10px] text-primary/60 font-black uppercase tracking-widest mb-2">Demo Account</p>
-              <p className="text-xs text-white/80">Phone: {DEMO_PHONE}</p>
-              <p className="text-xs text-white/80">Pass: {DEMO_PASSWORD}</p>
+            <div className="mt-8 space-y-4">
+              <div className="p-4 bg-primary/5 border border-primary/10 rounded-xl text-left">
+                <p className="text-[10px] text-primary font-black uppercase tracking-widest mb-2">Admin Account</p>
+                <p className="text-xs text-white/80 font-medium">Tel: {DEMO_ADMIN_PHONE}</p>
+                <p className="text-xs text-white/80 font-medium">Parol: {DEMO_ADMIN_PASSWORD}</p>
+              </div>
+              <div className="p-4 bg-primary/5 border border-primary/10 rounded-xl text-left">
+                <p className="text-[10px] text-primary font-black uppercase tracking-widest mb-2">User Account</p>
+                <p className="text-xs text-white/80 font-medium">Tel: {DEMO_USER_PHONE}</p>
+                <p className="text-xs text-white/80 font-medium">Parol: {DEMO_USER_PASSWORD}</p>
+              </div>
             </div>
           </div>
         </div>
@@ -87,23 +100,23 @@ export default function LoginPage() {
         <div className="flex w-full flex-col justify-center bg-[#111a1a] p-8 md:w-1/2 md:p-12 lg:p-16">
           <div className="max-w-md mx-auto w-full space-y-8">
             <div className="space-y-2">
-              <h2 className="text-3xl font-bold tracking-tight text-white uppercase">Xush Kelibsiz</h2>
-              <p className="text-sm text-muted-foreground/60">Klub boshqaruv paneliga kiring</p>
+              <h2 className="text-3xl font-black tracking-tight text-white uppercase">Xush Kelibsiz</h2>
+              <p className="text-sm text-muted-foreground/60 font-medium">Klub boshqaruv paneliga kiring</p>
             </div>
 
             <form className="space-y-6" onSubmit={handleLogin}>
               <div className="space-y-5">
                 {/* Telefon raqami */}
                 <div className="space-y-2">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">Telefon</label>
+                  <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/80">Telefon</label>
                   <div className="relative group">
-                    <Phone className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/40 group-focus-within:text-primary transition-colors" />
+                    <Phone className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/40 group-focus-within:text-primary transition-colors" />
                     <Input 
                       type="tel" 
                       placeholder="+998 90 123 45 67" 
                       value={phoneNumber}
                       onChange={(e) => setPhoneNumber(e.target.value)}
-                      className="h-12 border-white/5 bg-[#080c0c] pl-10 text-white focus:border-primary/50 focus:ring-primary/10 transition-all rounded-md"
+                      className="h-14 border-white/5 bg-[#080c0c] pl-12 text-white font-bold focus:border-primary/50 focus:ring-primary/10 transition-all rounded-xl"
                       required
                     />
                   </div>
@@ -112,25 +125,25 @@ export default function LoginPage() {
                 {/* Parol */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">Parol</label>
-                    <Link href="/forgot-password" size="sm" className="text-[10px] text-primary hover:underline font-bold uppercase tracking-tight">
+                    <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/80">Parol</label>
+                    <Link href="/forgot-password" size="sm" className="text-[10px] text-primary hover:underline font-black uppercase tracking-tight">
                       Parolni unutdingizmi?
                     </Link>
                   </div>
                   <div className="relative group">
-                    <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/40 group-focus-within:text-primary transition-colors" />
+                    <Lock className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/40 group-focus-within:text-primary transition-colors" />
                     <Input 
                       type={showPassword ? "text" : "password"}
                       placeholder="••••••••" 
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="h-12 border-white/5 bg-[#080c0c] pl-10 pr-10 text-white focus:border-primary/50 focus:ring-primary/10 transition-all rounded-md"
+                      className="h-14 border-white/5 bg-[#080c0c] pl-12 pr-12 text-white font-bold focus:border-primary/50 focus:ring-primary/10 transition-all rounded-xl"
                       required
                     />
                     <button 
                       type="button" 
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground/40 hover:text-primary transition-colors"
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground/40 hover:text-primary transition-colors"
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
@@ -140,7 +153,7 @@ export default function LoginPage() {
 
               {/* Tizimda qolish */}
               <div className="flex items-center space-x-2">
-                <Checkbox id="remember" className="h-4 w-4 border-white/10 data-[state=checked]:bg-primary data-[state=checked]:border-primary" />
+                <Checkbox id="remember" className="h-5 w-5 border-white/10 data-[state=checked]:bg-primary data-[state=checked]:border-primary" />
                 <label htmlFor="remember" className="text-xs font-medium text-muted-foreground/60 cursor-pointer">
                   Tizimda qolish
                 </label>
@@ -150,19 +163,19 @@ export default function LoginPage() {
               <Button 
                 type="submit" 
                 disabled={isLoading}
-                className="h-12 w-full bg-primary font-bold text-black hover:bg-primary/90 shadow-[0_4px_15px_rgba(0,255,255,0.2)] transition-all active:scale-[0.98] rounded-md"
+                className="h-14 w-full bg-primary font-black text-black hover:bg-primary/90 shadow-[0_4px_20px_rgba(0,255,255,0.2)] transition-all active:scale-[0.98] rounded-xl uppercase tracking-[0.2em]"
               >
                 {isLoading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-5 w-5 animate-spin" />
                 ) : (
-                  <>KIRISH <LogIn className="ml-2 h-4 w-4" /></>
+                  <>KIRISH <LogIn className="ml-2 h-5 w-5" /></>
                 )}
               </Button>
             </form>
 
             <div className="text-center text-xs">
               <span className="text-muted-foreground/50 font-medium">Hisobingiz yo'qmi? </span>
-              <Link href="/register" className="font-bold text-primary hover:underline">
+              <Link href="/register" className="font-black text-primary hover:underline uppercase tracking-tight">
                 Ro'yxatdan o'ting
               </Link>
             </div>
