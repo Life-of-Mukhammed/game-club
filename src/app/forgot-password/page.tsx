@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -25,7 +25,7 @@ type Step = 'phone' | 'otp';
 export default function ForgotPasswordPage() {
   const [step, setStep] = useState<Step>('phone');
   const [phoneNumber, setPhoneNumber] = useState('');
-  const [isError, setIsError] = useState(true); // Default true to show the requested error state
+  const [isError, setIsError] = useState(true); // Rasmda xato holati ko'rsatilgan
   const [otp, setOtp] = useState(['4', '8', '2', '0', '9', '1']);
 
   const handleSendCode = (e: React.FormEvent) => {
@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
   };
 
   const handleVerify = () => {
-    // For demonstration, clicking this will toggle error state
+    // Tasdiqlash bosilganda xato holatini ko'rsatish (demo uchun)
     setIsError(true);
   };
 
@@ -56,32 +56,22 @@ export default function ForgotPasswordPage() {
 
         {/* Main Content */}
         <main className="flex-1 flex flex-col items-center justify-center p-6 z-10">
-          <div className="w-full max-w-[580px] text-center space-y-8 animate-in fade-in zoom-in-95 duration-500">
+          <div className="w-full max-w-[580px] text-center space-y-10 animate-in fade-in zoom-in-95 duration-500">
             
-            {/* Error Icon */}
-            <div className="flex justify-center">
-              <div className="h-12 w-12 rounded-full border-2 border-red-500/50 flex items-center justify-center bg-red-500/10">
-                <AlertCircle className="h-6 w-6 text-red-500" />
-              </div>
-            </div>
-
             <div className="space-y-4">
-              <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-white">
-                Kodni kiriting
-              </h1>
               <p className="text-muted-foreground/60 text-sm max-w-sm mx-auto leading-relaxed">
-                Biz sizning raqamingizga tasdiqlash kodini yubordik. Iltimos, 6 xonali kodni kiriting.
+                Iltimos, 6 xonali kodni kiriting.
               </p>
             </div>
 
-            {/* OTP Input Slots */}
-            <div className="flex justify-center gap-2 md:gap-3">
+            {/* OTP Input Slots - Rasmga mos dizayn */}
+            <div className="flex justify-center gap-3 md:gap-4">
               {otp.map((val, i) => (
                 <div 
                   key={i} 
                   className={cn(
-                    "w-12 h-16 md:w-14 md:h-20 flex items-center justify-center rounded-xl border-2 text-2xl font-bold bg-[#0a1f1f] transition-all",
-                    isError ? "border-red-500/80 text-white" : "border-primary/30 text-primary"
+                    "w-12 h-20 md:w-16 md:h-24 flex items-center justify-center rounded-2xl border-2 text-3xl font-bold bg-[#0a1f1f] transition-all",
+                    isError ? "border-[#ef4444] text-white" : "border-primary/30 text-primary"
                   )}
                 >
                   {val}
@@ -89,21 +79,23 @@ export default function ForgotPasswordPage() {
               ))}
             </div>
 
-            {/* Error Message Box */}
+            {/* Error Message Box - Rasmga mos dizayn */}
             {isError && (
-              <div className="mx-auto w-full max-w-[480px] p-4 rounded-xl border border-red-500/30 bg-red-500/5 flex items-start gap-3 text-left animate-in slide-in-from-top-2">
-                <TriangleAlert className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
-                <p className="text-sm text-red-400 leading-tight">
+              <div className="mx-auto w-full max-w-[520px] p-5 rounded-2xl border border-[#ef4444]/30 bg-[#ef4444]/5 flex items-center gap-4 text-left animate-in slide-in-from-top-2">
+                <div className="h-6 w-6 rounded-full border border-[#ef4444]/50 flex items-center justify-center">
+                   <TriangleAlert className="h-3.5 w-3.5 text-[#ef4444] shrink-0" />
+                </div>
+                <p className="text-sm text-[#ef4444] font-medium leading-tight">
                   Kod noto'g'ri yoki muddati o'tgan. Iltimos, qaytadan urinib ko'ring
                 </p>
               </div>
             )}
 
             {/* Actions */}
-            <div className="space-y-8 flex flex-col items-center">
+            <div className="space-y-8 flex flex-col items-center pt-4">
               <Button 
                 onClick={handleVerify}
-                className="h-14 w-full max-w-[480px] bg-primary font-black text-black hover:bg-primary/90 shadow-[0_10px_40px_rgba(0,255,255,0.2)] transition-all active:scale-[0.98] rounded-xl text-sm tracking-[0.1em] uppercase"
+                className="h-16 w-full max-w-[520px] bg-primary font-black text-black hover:bg-primary/90 shadow-[0_10px_40px_rgba(0,255,255,0.2)] transition-all active:scale-[0.98] rounded-2xl text-sm tracking-[0.1em] uppercase"
               >
                 Tasdiqlash
               </Button>
