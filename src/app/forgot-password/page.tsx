@@ -34,13 +34,13 @@ export default function ForgotPasswordPage() {
   const CORRECT_CODE = '123456';
 
   useEffect(() => {
-    if (step === 'otp' && timer > 0 && !isVerified) {
+    if (step === 'otp' && timer > 0 && !isVerified && !isError) {
       const interval = setInterval(() => {
         setTimer((prev) => prev - 1);
       }, 1000);
       return () => clearInterval(interval);
     }
-  }, [step, timer, isVerified]);
+  }, [step, timer, isVerified, isError]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -161,7 +161,7 @@ export default function ForgotPasswordPage() {
             {/* OTP Underline Inputs Container */}
             <div className={cn(
               "mx-auto flex justify-center gap-4 md:gap-6 p-8 rounded-3xl border w-fit transition-colors",
-              isVerified ? "border-primary/20 bg-primary/5" : "border-transparent"
+              isVerified ? "border-primary/20 bg-primary/5" : "border-white/5"
             )}>
               {otp.map((val, i) => (
                 <div key={i} className="relative">
