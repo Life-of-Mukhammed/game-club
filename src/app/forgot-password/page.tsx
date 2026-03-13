@@ -15,7 +15,8 @@ import {
   RefreshCcw,
   TriangleAlert,
   CheckCircle2,
-  Info
+  Info,
+  Check
 } from 'lucide-react';
 import { KivoLogo } from '@/components/ui/logo';
 import { cn } from '@/lib/utils';
@@ -26,6 +27,7 @@ export default function ForgotPasswordPage() {
   const [step, setStep] = useState<Step>('phone');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isError, setIsError] = useState(false);
+  const [isVerified, setIsVerified] = useState(false);
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [timer, setTimer] = useState(119); // 01:59
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
@@ -35,13 +37,13 @@ export default function ForgotPasswordPage() {
 
   // Taymer mantiqi
   useEffect(() => {
-    if (step === 'otp' && timer > 0) {
+    if (step === 'otp' && timer > 0 && !isVerified) {
       const interval = setInterval(() => {
         setTimer((prev) => prev - 1);
       }, 1000);
       return () => clearInterval(interval);
     }
-  }, [step, timer]);
+  }, [step, timer, isVerified]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -59,10 +61,12 @@ export default function ForgotPasswordPage() {
     setStep('otp');
     setTimer(119);
     setIsError(false);
+    setIsVerified(false);
     setOtp(['', '', '', '', '', '']);
   };
 
   const handleOtpChange = (index: number, value: string) => {
+    if (isVerified) return;
     const val = value.slice(-1);
     if (!/^\d*$/.test(val)) return;
 
@@ -70,8 +74,7 @@ export default function ForgotPasswordPage() {
     newOtp[index] = val;
     setOtp(newOtp);
     
-    // Kod kiritilayotganda xatoni o'chirish (ixtiyoriy, rasmda kod bor holatda ham xato turibdi)
-    // setIsError(false);
+    setIsError(false);
 
     if (val && index < 5) {
       inputRefs.current[index + 1]?.focus();
@@ -79,6 +82,7 @@ export default function ForgotPasswordPage() {
   };
 
   const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (isVerified) return;
     if (e.key === 'Backspace' && !otp[index] && index > 0) {
       inputRefs.current[index - 1]?.focus();
     }
@@ -89,9 +93,10 @@ export default function ForgotPasswordPage() {
     if (enteredCode.length === 6) {
       if (enteredCode === CORRECT_CODE) {
         setIsError(false);
-        setStep('success');
+        setIsVerified(true);
       } else {
         setIsError(true);
+        setIsVerified(false);
       }
     }
   };
@@ -103,7 +108,7 @@ export default function ForgotPasswordPage() {
     }
   }, [otp]);
 
-  // Muvaffaqiyatli tasdiqlash sahifasi
+  // Muvaffaqiyatli yakuniy sahifa (Tasdiqlash tugmasi bosilgandan keyin)
   if (step === 'success') {
     return (
       <div className="min-h-screen flex flex-col bg-[#050c0c] text-white items-center justify-center p-6 text-center gaming-gradient-bg">
@@ -112,13 +117,13 @@ export default function ForgotPasswordPage() {
             <CheckCircle2 className="h-12 w-12 text-primary" />
           </div>
           <div className="space-y-3">
-            <h1 className="text-3xl font-black tracking-tight uppercase tracking-wider">TASDIQLANDI!</h1>
+            <h1 className="text-3xl font-black tracking-tight uppercase tracking-wider">Muvaffaqiyatli!</h1>
             <p className="text-muted-foreground/60 text-sm leading-relaxed">
-              Sizning hisobingiz muvaffaqiyatli tasdiqlandi. Endi yangi parolni o'rnatishingiz mumkin.
+              Hisobingiz tasdiqlandi. Endi yangi parolni o'rnatish bosqichiga o'tishingiz mumkin.
             </p>
           </div>
           <Button asChild className="h-16 w-full bg-primary text-black font-black rounded-2xl uppercase tracking-[0.2em] hover:bg-primary/90 shadow-[0_10px_30px_rgba(0,255,255,0.2)]">
-            <Link href="/login">KIRISHGA QAYTISH</Link>
+            <Link href="/login">DAVOM ETISH</Link>
           </Button>
         </div>
       </div>
@@ -135,7 +140,7 @@ export default function ForgotPasswordPage() {
             <div className="flex items-center justify-center h-6 w-6 rounded-md bg-primary/5 border border-primary/40">
               <ShieldCheck className="h-4 w-4 text-primary" />
             </div>
-            <span className="text-[10px] font-black tracking-widest text-white/90 uppercase">Parolni tiklash</span>
+            <span className="text-[10px] font-black tracking-widest text-white/90 uppercase">Tasdiqlash</span>
           </div>
           <button onClick={() => setStep('phone')} className="h-10 w-10 flex items-center justify-center rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/5">
             <X className="h-5 w-5 text-white/40" />
@@ -147,14 +152,22 @@ export default function ForgotPasswordPage() {
           <div className="w-full max-w-[640px] text-center space-y-12 animate-in fade-in zoom-in-95 duration-500">
             
             <div className="space-y-4">
-              <h1 className="text-5xl md:text-6xl font-black tracking-tight">Tasdiqlash kodi</h1>
-              <p className="text-primary text-xs font-bold tracking-widest uppercase">
-                {phoneNumber || '3456765432'} raqamiga yuborilgan 6 xonali kodni kiriting
+              <h1 className="text-5xl md:text-6xl font-black tracking-tight leading-tight">
+                {isVerified ? "Kod muvaffaqiyatli kiritildi" : "Tasdiqlash kodi"}
+              </h1>
+              <p className="text-primary text-xs font-bold tracking-widest uppercase max-w-[420px] mx-auto leading-relaxed">
+                {isVerified 
+                  ? "Shaxsingiz muvaffaqiyatli tasdiqlandi. Davom etishingiz mumkin." 
+                  : `${phoneNumber || '3456765432'} raqamiga yuborilgan 6 xonali kodni kiriting`
+                }
               </p>
             </div>
 
-            {/* OTP Underline Inputs */}
-            <div className="flex justify-center gap-4 md:gap-6 py-6">
+            {/* OTP Underline Inputs Container */}
+            <div className={cn(
+              "mx-auto flex justify-center gap-4 md:gap-6 p-10 rounded-[40px] border w-fit",
+              isVerified ? "border-primary/20 bg-primary/5" : "border-transparent"
+            )}>
               {otp.map((val, i) => (
                 <div key={i} className="relative">
                   <input
@@ -163,22 +176,33 @@ export default function ForgotPasswordPage() {
                     inputMode="numeric"
                     maxLength={1}
                     value={val}
+                    readOnly={isVerified}
                     onChange={(e) => handleOtpChange(i, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(i, e)}
                     className={cn(
                       "w-10 h-16 md:w-16 md:h-20 flex items-center justify-center bg-transparent border-b-[3px] text-4xl font-black text-center focus:outline-none transition-all",
                       isError 
                         ? "border-[#ef4444] text-[#ef4444]" 
-                        : val 
-                          ? "border-primary text-primary" 
-                          : "border-white/10 text-white focus:border-primary/40"
+                        : isVerified
+                          ? "border-primary text-primary"
+                          : val 
+                            ? "border-primary text-primary" 
+                            : "border-white/10 text-white focus:border-primary/40"
                     )}
                   />
                 </div>
               ))}
             </div>
 
-            {/* Error Message Box (Aynan rasmdagidek) */}
+            {/* Success Status Badge */}
+            {isVerified && (
+              <div className="mx-auto flex items-center justify-center gap-2 h-14 w-full max-w-[420px] rounded-2xl bg-primary/10 border border-primary/20 text-primary animate-in fade-in slide-in-from-top-2">
+                <Check className="h-5 w-5" />
+                <span className="text-xs font-black uppercase tracking-widest">Kod to'g'ri kiritildi</span>
+              </div>
+            )}
+
+            {/* Error Message Box */}
             {isError && (
               <div className="mx-auto w-full max-w-[480px] p-6 rounded-3xl border border-[#ef4444]/20 bg-[#ef4444]/5 flex items-center gap-5 text-left animate-in slide-in-from-top-2">
                 <div className="h-10 w-10 rounded-xl border border-[#ef4444]/30 flex items-center justify-center shrink-0 bg-[#ef4444]/10">
@@ -195,8 +219,8 @@ export default function ForgotPasswordPage() {
               </div>
             )}
 
-            {/* Timer Display - HATO BO'LGANDA YASHIRILADI */}
-            {!isError && (
+            {/* Timer Display - HATO BO'LGANDA YOKI TASDIQLANGANDA YASHIRILADI */}
+            {!isError && !isVerified && (
               <div className="flex items-center justify-center gap-6 py-4 animate-in fade-in slide-in-from-bottom-2">
                 <div className="flex flex-col items-center gap-3">
                    <div className="h-16 w-16 md:h-20 md:w-20 flex items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-3xl font-black text-primary">
@@ -217,34 +241,40 @@ export default function ForgotPasswordPage() {
             {/* Actions */}
             <div className="space-y-10 flex flex-col items-center pt-8">
               <Button 
-                onClick={handleVerify}
-                className="h-20 w-full max-w-[420px] bg-primary font-black text-black hover:bg-primary/90 shadow-[0_0_50px_rgba(0,255,255,0.3)] transition-all active:scale-[0.98] rounded-3xl text-sm tracking-[0.3em] uppercase"
+                onClick={() => isVerified ? setStep('success') : handleVerify()}
+                className={cn(
+                  "h-20 w-full max-w-[420px] font-black text-black transition-all active:scale-[0.98] rounded-3xl text-sm tracking-[0.3em] uppercase",
+                  isVerified 
+                    ? "bg-primary shadow-[0_0_60px_rgba(0,255,255,0.6)] hover:bg-primary/90" 
+                    : "bg-primary/40 hover:bg-primary/50 text-black/60 shadow-none"
+                )}
               >
                 TASDIQLASH
               </Button>
 
               <div className="flex flex-col items-center gap-6">
-                <button className="h-10 px-6 rounded-full bg-[#1c0808] border border-[#ef4444]/30 flex items-center gap-2 text-[#ef4444] text-[10px] font-black uppercase tracking-widest hover:bg-[#2a0c0c] transition-colors">
-                   <Info className="h-3.5 w-3.5" />
-                   Kod kelmadimi?
-                </button>
-                
-                <button 
-                  className="flex items-center gap-2 text-primary hover:text-primary/80 transition-colors text-xs font-black tracking-[0.2em] uppercase"
-                  onClick={() => {
-                    setTimer(119);
-                    setIsError(false);
-                    setOtp(['', '', '', '', '', '']);
-                  }}
-                >
-                  <RefreshCcw className="h-4 w-4" />
-                  Kodni qayta yuborish
-                </button>
+                {!isVerified && (
+                  <button className="h-10 px-6 rounded-full bg-[#1c0808] border border-[#ef4444]/30 flex items-center gap-2 text-[#ef4444] text-[10px] font-black uppercase tracking-widest hover:bg-[#2a0c0c] transition-colors">
+                     <Info className="h-3.5 w-3.5" />
+                     Kod kelmadimi?
+                  </button>
+                )}
                 
                 <p className="text-[10px] text-muted-foreground/30 font-medium max-w-[320px] leading-relaxed">
-                  Agar 2 daqiqa ichida kod kelmasa, "Kodni qayta yuborish" tugmasi faollashadi.
+                  Agar kod kelmagan bo'lsa, <button className="text-primary hover:underline" onClick={() => {
+                    setTimer(119);
+                    setIsError(false);
+                    setIsVerified(false);
+                    setOtp(['', '', '', '', '', '']);
+                  }}>qayta yuborish</button>
                 </p>
               </div>
+            </div>
+
+            {/* Bottom Branding */}
+            <div className="flex items-center justify-center gap-2 pt-20 opacity-20">
+              <ShieldCheck className="h-4 w-4 text-primary" />
+              <span className="text-[10px] font-black tracking-[0.4em] uppercase">SECURE ACCESS</span>
             </div>
           </div>
         </main>
