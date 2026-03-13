@@ -3,7 +3,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { 
   Phone, 
   ArrowLeft, 
@@ -15,7 +14,8 @@ import {
   ShieldCheck,
   RefreshCcw,
   TriangleAlert,
-  CheckCircle2
+  CheckCircle2,
+  Info
 } from 'lucide-react';
 import { KivoLogo } from '@/components/ui/logo';
 import { cn } from '@/lib/utils';
@@ -27,18 +27,40 @@ export default function ForgotPasswordPage() {
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isError, setIsError] = useState(false);
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
+  const [timer, setTimer] = useState(119); // 01:59
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   // To'g'ri kod (test uchun)
   const CORRECT_CODE = '123456';
 
+  // Taymer mantiqi
+  useEffect(() => {
+    if (step === 'otp' && timer > 0) {
+      const interval = setInterval(() => {
+        setTimer((prev) => prev - 1);
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [step, timer]);
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return {
+      mins: mins.toString().padStart(2, '0'),
+      secs: secs.toString().padStart(2, '0')
+    };
+  };
+
+  const { mins, secs } = formatTime(timer);
+
   const handleSendCode = (e: React.FormEvent) => {
     e.preventDefault();
     setStep('otp');
+    setTimer(119);
   };
 
   const handleOtpChange = (index: number, value: string) => {
-    // Faqat bitta raqamni qabul qilish
     const val = value.slice(-1);
     if (!/^\d*$/.test(val)) return;
 
@@ -47,7 +69,6 @@ export default function ForgotPasswordPage() {
     setOtp(newOtp);
     setIsError(false);
 
-    // Keyingi inputga o'tish
     if (val && index < 5) {
       inputRefs.current[index + 1]?.focus();
     }
@@ -71,7 +92,6 @@ export default function ForgotPasswordPage() {
     }
   };
 
-  // Har safar OTP o'zgarganda tekshirish (agar 6ta raqam to'lgan bo'lsa)
   useEffect(() => {
     const enteredCode = otp.join('');
     if (enteredCode.length === 6) {
@@ -101,53 +121,56 @@ export default function ForgotPasswordPage() {
     );
   }
 
+  // OTP bosqichi (Rasmga 100% mos)
   if (step === 'otp') {
     return (
-      <div className="min-h-screen flex flex-col bg-[#050c0c] text-white selection:bg-primary/30 font-body relative overflow-hidden">
+      <div className="min-h-screen flex flex-col bg-[#050c0c] text-white selection:bg-primary/30 font-body relative overflow-hidden gaming-gradient-bg">
         {/* Header */}
-        <header className="flex items-center justify-between p-6 md:px-12 z-10 border-b border-white/5 bg-[#050c0c]/80 backdrop-blur-md">
+        <header className="flex items-center justify-between p-6 md:p-8 z-10">
           <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center rounded-lg">
+            <div className="flex items-center justify-center h-8 w-8 rounded-lg bg-primary/5 border border-primary/20">
               <ShieldCheck className="h-5 w-5 text-primary" />
             </div>
-            <span className="text-sm font-bold tracking-tight text-white/90 uppercase tracking-widest">Tasdiqlash</span>
+            <span className="text-sm font-bold tracking-tight text-white/90 uppercase tracking-[0.1em]">Parolni tiklash</span>
           </div>
-          <button onClick={() => setStep('phone')} className="h-10 w-10 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
-            <X className="h-5 w-5 text-white/40" />
+          <button onClick={() => setStep('phone')} className="h-10 w-10 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 transition-colors border border-white/10">
+            <X className="h-5 w-5 text-white/60" />
           </button>
         </header>
 
         {/* Main Content */}
-        <main className="flex-1 flex flex-col items-center justify-center p-6 z-10">
-          <div className="w-full max-w-[580px] text-center space-y-10 animate-in fade-in zoom-in-95 duration-500">
+        <main className="flex-1 flex flex-col items-center justify-center p-6 z-10 -mt-12">
+          <div className="w-full max-w-[640px] text-center space-y-12 animate-in fade-in zoom-in-95 duration-500">
             
-            <div className="space-y-4">
-              <p className="text-muted-foreground/40 text-[10px] font-bold uppercase tracking-[0.3em]">
-                Iltimos, 6 xonali kodni kiriting
+            <div className="space-y-6">
+              <h1 className="text-4xl md:text-5xl font-black tracking-tight">Tasdiqlash kodi</h1>
+              <p className="text-primary text-sm font-medium tracking-wide">
+                {phoneNumber || '+998 -- --- -- --'} raqamiga yuborilgan 6 xonali kodni kiriting
               </p>
             </div>
 
-            {/* OTP Input Slots - Tall (Poly) style */}
-            <div className="flex justify-center gap-2 md:gap-3">
+            {/* OTP Underline Inputs */}
+            <div className="flex justify-center gap-4 md:gap-6 py-4">
               {otp.map((val, i) => (
-                <input
-                  key={i}
-                  ref={(el) => { inputRefs.current[i] = el; }}
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={1}
-                  value={val}
-                  onChange={(e) => handleOtpChange(i, e.target.value)}
-                  onKeyDown={(e) => handleKeyDown(i, e)}
-                  className={cn(
-                    "w-12 h-20 md:w-16 md:h-24 flex items-center justify-center rounded-2xl border-2 text-3xl font-bold bg-[#0a1f1f] text-center focus:outline-none transition-all",
-                    isError 
-                      ? "border-[#ef4444] text-white shadow-[0_0_20px_rgba(239,68,68,0.1)]" 
-                      : val 
-                        ? "border-primary text-primary shadow-[0_0_15px_rgba(0,255,255,0.1)]" 
-                        : "border-primary/10 text-white focus:border-primary/40"
-                  )}
-                />
+                <div key={i} className="relative">
+                  <input
+                    ref={(el) => { inputRefs.current[i] = el; }}
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={1}
+                    value={val}
+                    onChange={(e) => handleOtpChange(i, e.target.value)}
+                    onKeyDown={(e) => handleKeyDown(i, e)}
+                    className={cn(
+                      "w-10 h-14 md:w-14 md:h-16 flex items-center justify-center bg-transparent border-b-2 text-3xl font-bold text-center focus:outline-none transition-all",
+                      isError 
+                        ? "border-[#ef4444] text-[#ef4444]" 
+                        : val 
+                          ? "border-primary text-primary" 
+                          : "border-white/10 text-white focus:border-primary/40"
+                    )}
+                  />
+                </div>
               ))}
             </div>
 
@@ -168,21 +191,44 @@ export default function ForgotPasswordPage() {
               </div>
             )}
 
+            {/* Timer Display */}
+            <div className="flex items-center justify-center gap-4 py-4">
+              <div className="flex flex-col items-center gap-2">
+                 <div className="h-14 w-14 md:h-16 md:w-16 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/30 text-2xl font-black text-primary">
+                    {mins}
+                 </div>
+                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Daqiqa</span>
+              </div>
+              <span className="text-2xl font-black text-white/20 mb-6">:</span>
+              <div className="flex flex-col items-center gap-2">
+                 <div className="h-14 w-14 md:h-16 md:w-16 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/30 text-2xl font-black text-primary">
+                    {secs}
+                 </div>
+                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Soniya</span>
+              </div>
+            </div>
+
             {/* Actions */}
             <div className="space-y-8 flex flex-col items-center pt-4">
               <Button 
                 onClick={handleVerify}
-                className="h-16 w-full max-w-[520px] bg-primary font-black text-black hover:bg-primary/90 shadow-[0_10px_40px_rgba(0,255,255,0.2)] transition-all active:scale-[0.98] rounded-2xl text-sm tracking-[0.2em] uppercase"
+                className="h-16 w-full max-w-[480px] bg-primary font-black text-black hover:bg-primary/90 shadow-[0_10px_40px_rgba(0,255,255,0.2)] transition-all active:scale-[0.98] rounded-2xl text-sm tracking-[0.2em] uppercase"
               >
                 TASDIQLASH
               </Button>
 
               <div className="flex flex-col items-center gap-4">
-                <span className="text-[10px] text-muted-foreground/40 font-bold uppercase tracking-[0.2em]">Kod kelmadimi?</span>
-                <button className="flex items-center gap-2 text-primary hover:text-primary/80 transition-colors text-xs font-bold border-b border-primary/20 pb-0.5 tracking-widest uppercase">
+                <div className="h-10 px-4 rounded-full bg-[#1c0c0c] border border-[#ef4444]/20 flex items-center gap-2 text-[#ef4444] text-[11px] font-bold uppercase tracking-wider">
+                   <Info className="h-3.5 w-3.5" />
+                   Kod kelmadimi?
+                </div>
+                <button className="flex items-center gap-2 text-primary hover:text-primary/80 transition-colors text-xs font-bold tracking-widest uppercase">
                   <RefreshCcw className="h-3.5 w-3.5" />
                   Kodni qayta yuborish
                 </button>
+                <p className="text-[10px] text-muted-foreground/40 font-medium max-w-[280px]">
+                  Agar 2 daqiqa ichida kod kelmasa, "Kodni qayta yuborish" tugmasi faollashadi.
+                </p>
               </div>
             </div>
           </div>
@@ -191,8 +237,9 @@ export default function ForgotPasswordPage() {
     );
   }
 
+  // Dastlabki telefon raqami kiritish bosqichi
   return (
-    <div className="min-h-screen flex flex-col bg-[#081414] text-white selection:bg-primary/30 font-body">
+    <div className="min-h-screen flex flex-col bg-[#081414] text-white selection:bg-primary/30 font-body gaming-gradient-bg">
       {/* Header */}
       <header className="flex items-center justify-between p-6 md:px-12">
         <KivoLogo />
@@ -205,9 +252,8 @@ export default function ForgotPasswordPage() {
       <main className="flex-1 flex flex-col items-center justify-center p-6">
         <div className="w-full max-w-[540px] space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
           
-          {/* Icon */}
           <div className="flex justify-start">
-             <div className="relative h-14 w-14 flex items-center justify-center rounded-xl border border-primary/30 bg-primary/5 shadow-[0_0_15px_rgba(0,255,255,0.1)]">
+             <div className="relative h-14 w-14 flex items-center justify-center rounded-xl border border-primary/30 bg-primary/5 shadow-[0_0_15px_rgba(0,255,255,0.15)]">
                 <RotateCcw className="h-7 w-7 text-primary" />
                 <div className="absolute bottom-3 right-3 bg-[#081414] rounded-full p-0.5">
                   <Lock className="h-3 w-3 text-primary" />
@@ -231,12 +277,12 @@ export default function ForgotPasswordPage() {
               </label>
               <div className="relative group">
                 <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground/40 group-focus-within:text-primary transition-colors" />
-                <Input 
+                <input 
                   type="tel" 
                   placeholder="+998 __ ___ __ __" 
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  className="h-14 border-white/10 bg-[#0d1a1a]/50 pl-12 text-white focus:border-primary/50 focus:ring-primary/10 transition-all rounded-lg"
+                  className="h-14 w-full border border-white/10 bg-[#0d1a1a]/50 pl-12 pr-4 text-white focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/10 transition-all rounded-lg"
                   required
                 />
               </div>
@@ -256,17 +302,9 @@ export default function ForgotPasswordPage() {
               Kirish sahifasiga qaytish
             </Link>
           </div>
-
-          {/* Decorative Bars */}
-          <div className="flex gap-4 pt-12 opacity-20">
-            <div className="h-0.5 flex-1 bg-primary rounded-full" />
-            <div className="h-0.5 flex-1 bg-white/20 rounded-full" />
-            <div className="h-0.5 flex-1 bg-white/20 rounded-full" />
-          </div>
         </div>
       </main>
 
-      {/* Footer */}
       <footer className="p-10 text-center mt-auto">
         <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-muted-foreground/40">
           © 2025 KIVO MANAGEMENT SYSTEM. SECURE ACCESS POINT.
