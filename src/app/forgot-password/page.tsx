@@ -58,6 +58,8 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setStep('otp');
     setTimer(119);
+    setIsError(false);
+    setOtp(['', '', '', '', '', '']);
   };
 
   const handleOtpChange = (index: number, value: string) => {
@@ -67,7 +69,9 @@ export default function ForgotPasswordPage() {
     const newOtp = [...otp];
     newOtp[index] = val;
     setOtp(newOtp);
-    setIsError(false);
+    
+    // Kod kiritilayotganda xatoni o'chirish (ixtiyoriy, rasmda kod bor holatda ham xato turibdi)
+    // setIsError(false);
 
     if (val && index < 5) {
       inputRefs.current[index + 1]?.focus();
@@ -128,29 +132,29 @@ export default function ForgotPasswordPage() {
         {/* Header */}
         <header className="flex items-center justify-between p-6 md:p-8 z-10">
           <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center h-8 w-8 rounded-lg bg-primary/5 border border-primary/20">
-              <ShieldCheck className="h-5 w-5 text-primary" />
+            <div className="flex items-center justify-center h-6 w-6 rounded-md bg-primary/5 border border-primary/40">
+              <ShieldCheck className="h-4 w-4 text-primary" />
             </div>
-            <span className="text-sm font-bold tracking-tight text-white/90 uppercase tracking-[0.1em]">Parolni tiklash</span>
+            <span className="text-[10px] font-black tracking-widest text-white/90 uppercase">Parolni tiklash</span>
           </div>
-          <button onClick={() => setStep('phone')} className="h-10 w-10 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 transition-colors border border-white/10">
-            <X className="h-5 w-5 text-white/60" />
+          <button onClick={() => setStep('phone')} className="h-10 w-10 flex items-center justify-center rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/5">
+            <X className="h-5 w-5 text-white/40" />
           </button>
         </header>
 
         {/* Main Content */}
-        <main className="flex-1 flex flex-col items-center justify-center p-6 z-10 -mt-12">
+        <main className="flex-1 flex flex-col items-center justify-center p-6 z-10">
           <div className="w-full max-w-[640px] text-center space-y-12 animate-in fade-in zoom-in-95 duration-500">
             
-            <div className="space-y-6">
-              <h1 className="text-4xl md:text-5xl font-black tracking-tight">Tasdiqlash kodi</h1>
-              <p className="text-primary text-sm font-medium tracking-wide">
-                {phoneNumber || '+998 -- --- -- --'} raqamiga yuborilgan 6 xonali kodni kiriting
+            <div className="space-y-4">
+              <h1 className="text-5xl md:text-6xl font-black tracking-tight">Tasdiqlash kodi</h1>
+              <p className="text-primary text-xs font-bold tracking-widest uppercase">
+                {phoneNumber || '3456765432'} raqamiga yuborilgan 6 xonali kodni kiriting
               </p>
             </div>
 
             {/* OTP Underline Inputs */}
-            <div className="flex justify-center gap-4 md:gap-6 py-4">
+            <div className="flex justify-center gap-4 md:gap-6 py-6">
               {otp.map((val, i) => (
                 <div key={i} className="relative">
                   <input
@@ -162,7 +166,7 @@ export default function ForgotPasswordPage() {
                     onChange={(e) => handleOtpChange(i, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(i, e)}
                     className={cn(
-                      "w-10 h-14 md:w-14 md:h-16 flex items-center justify-center bg-transparent border-b-2 text-3xl font-bold text-center focus:outline-none transition-all",
+                      "w-10 h-16 md:w-16 md:h-20 flex items-center justify-center bg-transparent border-b-[3px] text-4xl font-black text-center focus:outline-none transition-all",
                       isError 
                         ? "border-[#ef4444] text-[#ef4444]" 
                         : val 
@@ -176,57 +180,68 @@ export default function ForgotPasswordPage() {
 
             {/* Error Message Box (Aynan rasmdagidek) */}
             {isError && (
-              <div className="mx-auto w-full max-w-[520px] p-5 rounded-2xl border border-[#ef4444]/20 bg-[#ef4444]/5 flex items-center gap-4 text-left animate-in slide-in-from-top-2">
-                <div className="h-8 w-8 rounded-xl border border-[#ef4444]/30 flex items-center justify-center shrink-0 bg-[#ef4444]/10">
-                   <TriangleAlert className="h-4 w-4 text-[#ef4444]" />
+              <div className="mx-auto w-full max-w-[480px] p-6 rounded-3xl border border-[#ef4444]/20 bg-[#ef4444]/5 flex items-center gap-5 text-left animate-in slide-in-from-top-2">
+                <div className="h-10 w-10 rounded-xl border border-[#ef4444]/30 flex items-center justify-center shrink-0 bg-[#ef4444]/10">
+                   <TriangleAlert className="h-5 w-5 text-[#ef4444]" />
                 </div>
-                <div>
-                   <p className="text-[14px] text-[#ef4444] font-bold leading-tight uppercase tracking-tight">
+                <div className="space-y-1">
+                   <p className="text-sm text-[#ef4444] font-black leading-tight uppercase tracking-widest">
                      Kod noto'g'ri
                    </p>
-                   <p className="text-[11px] text-[#ef4444]/60 font-medium">
+                   <p className="text-[11px] text-[#ef4444]/50 font-medium leading-relaxed">
                      Kiritilgan kod xato yoki muddati o'tgan. Iltimos, qaytadan urinib ko'ring.
                    </p>
                 </div>
               </div>
             )}
 
-            {/* Timer Display */}
-            <div className="flex items-center justify-center gap-4 py-4">
-              <div className="flex flex-col items-center gap-2">
-                 <div className="h-14 w-14 md:h-16 md:w-16 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/30 text-2xl font-black text-primary">
-                    {mins}
-                 </div>
-                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Daqiqa</span>
+            {/* Timer Display - HATO BO'LGANDA YASHIRILADI */}
+            {!isError && (
+              <div className="flex items-center justify-center gap-6 py-4 animate-in fade-in slide-in-from-bottom-2">
+                <div className="flex flex-col items-center gap-3">
+                   <div className="h-16 w-16 md:h-20 md:w-20 flex items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-3xl font-black text-primary">
+                      {mins}
+                   </div>
+                   <span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/40">Daqiqa</span>
+                </div>
+                <span className="text-3xl font-black text-white/10 mt-[-2rem]">:</span>
+                <div className="flex flex-col items-center gap-3">
+                   <div className="h-16 w-16 md:h-20 md:w-20 flex items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-3xl font-black text-primary">
+                      {secs}
+                   </div>
+                   <span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/40">Soniya</span>
+                </div>
               </div>
-              <span className="text-2xl font-black text-white/20 mb-6">:</span>
-              <div className="flex flex-col items-center gap-2">
-                 <div className="h-14 w-14 md:h-16 md:w-16 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/30 text-2xl font-black text-primary">
-                    {secs}
-                 </div>
-                 <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Soniya</span>
-              </div>
-            </div>
+            )}
 
             {/* Actions */}
-            <div className="space-y-8 flex flex-col items-center pt-4">
+            <div className="space-y-10 flex flex-col items-center pt-8">
               <Button 
                 onClick={handleVerify}
-                className="h-16 w-full max-w-[480px] bg-primary font-black text-black hover:bg-primary/90 shadow-[0_10px_40px_rgba(0,255,255,0.2)] transition-all active:scale-[0.98] rounded-2xl text-sm tracking-[0.2em] uppercase"
+                className="h-20 w-full max-w-[420px] bg-primary font-black text-black hover:bg-primary/90 shadow-[0_0_50px_rgba(0,255,255,0.3)] transition-all active:scale-[0.98] rounded-3xl text-sm tracking-[0.3em] uppercase"
               >
                 TASDIQLASH
               </Button>
 
-              <div className="flex flex-col items-center gap-4">
-                <div className="h-10 px-4 rounded-full bg-[#1c0c0c] border border-[#ef4444]/20 flex items-center gap-2 text-[#ef4444] text-[11px] font-bold uppercase tracking-wider">
+              <div className="flex flex-col items-center gap-6">
+                <button className="h-10 px-6 rounded-full bg-[#1c0808] border border-[#ef4444]/30 flex items-center gap-2 text-[#ef4444] text-[10px] font-black uppercase tracking-widest hover:bg-[#2a0c0c] transition-colors">
                    <Info className="h-3.5 w-3.5" />
                    Kod kelmadimi?
-                </div>
-                <button className="flex items-center gap-2 text-primary hover:text-primary/80 transition-colors text-xs font-bold tracking-widest uppercase">
-                  <RefreshCcw className="h-3.5 w-3.5" />
+                </button>
+                
+                <button 
+                  className="flex items-center gap-2 text-primary hover:text-primary/80 transition-colors text-xs font-black tracking-[0.2em] uppercase"
+                  onClick={() => {
+                    setTimer(119);
+                    setIsError(false);
+                    setOtp(['', '', '', '', '', '']);
+                  }}
+                >
+                  <RefreshCcw className="h-4 w-4" />
                   Kodni qayta yuborish
                 </button>
-                <p className="text-[10px] text-muted-foreground/40 font-medium max-w-[280px]">
+                
+                <p className="text-[10px] text-muted-foreground/30 font-medium max-w-[320px] leading-relaxed">
                   Agar 2 daqiqa ichida kod kelmasa, "Kodni qayta yuborish" tugmasi faollashadi.
                 </p>
               </div>
