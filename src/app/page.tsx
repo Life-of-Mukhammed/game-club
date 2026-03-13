@@ -19,11 +19,14 @@ import {
   Loader2,
   Database,
   Plus,
-  CircleHelp,
   Box,
   PlusCircle,
   History,
-  TrendingDown
+  TrendingDown,
+  Receipt,
+  ChevronRight,
+  PlusSquare,
+  Clock
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -78,8 +81,8 @@ export default function DashboardPage() {
             <Gamepad2 className="h-5 w-5 text-primary" />
           </div>
           <div className="flex flex-col">
-            <span className="font-black text-[14px] text-white leading-tight uppercase tracking-tight">Kivo Game</span>
-            <span className="text-[9px] text-primary/70 font-bold uppercase tracking-widest leading-none">FUTURISTIC CLUB</span>
+            <span className="font-black text-[14px] text-white leading-tight uppercase tracking-tight">Kivo Game Hub</span>
+            <span className="text-[9px] text-primary/70 font-bold uppercase tracking-widest leading-none">Boshqaruv tizimi</span>
           </div>
         </div>
 
@@ -118,7 +121,7 @@ export default function DashboardPage() {
               </Avatar>
               <div className="flex flex-col min-w-0">
                 <span className="text-xs font-black text-white truncate">Admin</span>
-                <span className="text-[10px] text-[#444f4f] font-bold uppercase truncate">Administrator</span>
+                <span className="text-[10px] text-[#444f4f] font-bold uppercase truncate">Asosiy panel</span>
               </div>
             </div>
             <button 
@@ -128,6 +131,14 @@ export default function DashboardPage() {
               <LogOut className="h-4 w-4" />
             </button>
           </div>
+
+          <div className="p-4 bg-[#0a1a1a] border border-white/5 rounded-2xl">
+            <p className="text-[10px] font-bold text-[#444f4f] uppercase tracking-widest mb-3">Tizim holati</p>
+            <div className="flex items-center gap-2">
+              <div className="h-2 w-2 rounded-full bg-primary shadow-[0_0_8px_rgba(0,255,255,0.6)] animate-pulse" />
+              <span className="text-[10px] font-black text-white uppercase tracking-widest">Onlayn</span>
+            </div>
+          </div>
         </div>
       </aside>
 
@@ -136,6 +147,9 @@ export default function DashboardPage() {
         {/* Topbar */}
         <header className="h-16 border-b border-white/5 flex items-center justify-between px-8 bg-[#051111]/80 backdrop-blur-md z-10">
           <div className="flex items-center gap-4">
+            <div className="h-8 w-8 flex items-center justify-center rounded-lg bg-primary/5 border border-primary/20 mr-2">
+              {activeTab === 'Tariflar' ? <CreditCard className="h-4 w-4 text-primary" /> : <LayoutDashboard className="h-4 w-4 text-primary" />}
+            </div>
             <h1 className="text-[14px] font-black text-white uppercase tracking-tight">{activeTab}</h1>
           </div>
 
@@ -143,7 +157,7 @@ export default function DashboardPage() {
             <div className="relative group">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#444f4f] group-focus-within:text-primary transition-colors" />
               <Input 
-                placeholder="Qidiruv..." 
+                placeholder="Qidirish..." 
                 className="w-[280px] h-9 pl-9 bg-[#0a1a1a] border-white/5 text-xs text-white placeholder:text-[#444f4f] rounded-lg focus:border-primary/30 focus:ring-1 focus:ring-primary/10 transition-all"
               />
             </div>
@@ -152,7 +166,9 @@ export default function DashboardPage() {
                 <Bell className="h-4 w-4" />
               </button>
               <button className="h-9 w-9 flex items-center justify-center rounded-lg bg-primary/5 border border-primary/10 text-primary hover:bg-primary/10 transition-colors">
-                <HelpCircle className="h-4 w-4" />
+                <Avatar className="h-6 w-6">
+                  <AvatarFallback className="bg-primary/20 text-[8px] text-primary">AD</AvatarFallback>
+                </Avatar>
               </button>
             </div>
           </div>
@@ -161,6 +177,89 @@ export default function DashboardPage() {
         {/* Content Area */}
         <div className="flex-1 overflow-auto p-10 relative">
           
+          {activeTab === 'Tariflar' && (
+            <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 space-y-10">
+              {/* Breadcrumbs */}
+              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-[#444f4f]">
+                <span>Bosh sahifa</span>
+                <ChevronRight className="h-3 w-3" />
+                <span className="text-primary">Tariflar</span>
+              </div>
+
+              {/* Main Empty State Container */}
+              <div className="flex flex-col items-center justify-center pt-10">
+                <div className="relative mb-12">
+                   {/* Background Glow */}
+                   <div className="absolute inset-0 bg-primary/5 blur-[120px] rounded-full scale-150" />
+                   
+                   <div className="relative h-[280px] w-[240px] rounded-[40px] bg-[#081414] border border-white/5 flex flex-col items-center justify-center shadow-2xl group overflow-hidden">
+                      <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent" />
+                      
+                      <div className="relative z-10 flex flex-col items-center gap-6">
+                         <div className="relative">
+                            <Receipt className="h-20 w-20 text-primary opacity-40" />
+                            <div className="absolute -bottom-1 -right-1 h-2 w-12 bg-primary/20 rounded-full blur-md" />
+                         </div>
+                         <div className="space-y-1 flex flex-col items-center">
+                            <div className="h-1 w-16 bg-primary/10 rounded-full" />
+                            <div className="h-1 w-10 bg-primary/10 rounded-full" />
+                         </div>
+                      </div>
+
+                      {/* Small FAB overlay on icon box */}
+                      <button className="absolute bottom-6 right-6 h-10 w-10 bg-primary/10 border border-primary/20 rounded-xl flex items-center justify-center text-primary hover:bg-primary/20 transition-all">
+                        <Plus className="h-5 w-5 stroke-[3px]" />
+                      </button>
+                   </div>
+                </div>
+
+                <div className="text-center space-y-4 max-w-sm mb-12">
+                  <h2 className="text-2xl font-black text-white uppercase tracking-tight">Tariflar hali belgilanmagan</h2>
+                  <p className="text-[13px] text-[#444f4f] font-medium leading-relaxed">
+                    Klubingiz uchun yangi narx rejalarini yarating va mijozlarga xizmat ko'rsatishni boshlang. Soatbay yoki paketli tariflar qo'shishingiz mumkin.
+                  </p>
+                </div>
+
+                <Button className="h-16 px-12 bg-primary text-black font-black uppercase tracking-[0.2em] rounded-2xl shadow-[0_0_50px_rgba(0,255,255,0.4)] hover:bg-primary/90 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 text-xs">
+                  <PlusCircle className="h-5 w-5 stroke-[3px]" /> Yangi tarif yaratish
+                </Button>
+              </div>
+
+              {/* Yaqinda o'chirilganlar section */}
+              <div className="pt-20 space-y-8">
+                <div className="flex items-center gap-4">
+                  <h3 className="text-[11px] font-black text-primary uppercase tracking-[0.3em] whitespace-nowrap">Yaqinda o'chirilganlar</h3>
+                  <div className="h-px w-full bg-white/5" />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {[
+                    { id: '#VIP-01', name: 'Kechki VIP Paket', price: "20,000 so'm / soat", time: '2 kun oldin' },
+                    { id: '#STD-04', name: 'Standart (Tungi)', price: "12,000 so'm / soat", time: '5 kun oldin' },
+                    { id: 'empty', name: '', price: '', time: '' }
+                  ].map((card, idx) => (
+                    card.id === 'empty' ? (
+                      <div key={idx} className="bg-[#0a1a1a]/20 border border-dashed border-white/5 rounded-2xl flex items-center justify-center min-h-[140px] group cursor-pointer hover:border-primary/20 transition-all">
+                        <History className="h-8 w-8 text-[#444f4f] group-hover:text-primary/40 transition-colors" />
+                      </div>
+                    ) : (
+                      <div key={idx} className="bg-[#0a1a1a]/40 border border-white/5 p-6 rounded-2xl space-y-4 group hover:border-primary/20 transition-all relative overflow-hidden">
+                        <div className="flex justify-between items-start">
+                          <span className="text-[10px] font-black text-[#444f4f] uppercase tracking-widest">{card.id}</span>
+                          <span className="text-[9px] font-bold text-[#223333] bg-[#112222] px-2 py-1 rounded-md">{card.time}</span>
+                        </div>
+                        <div className="space-y-1">
+                          <h4 className="text-sm font-black text-white/80 group-hover:text-white transition-colors">{card.name}</h4>
+                          <p className="text-[11px] text-[#444f4f] font-medium">{card.price}</p>
+                        </div>
+                      </div>
+                    )
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
           {activeTab === 'Ombor va Bar' && (
             <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 space-y-10">
               <div className="flex justify-between items-start">
@@ -316,7 +415,7 @@ export default function DashboardPage() {
             </div>
           )}
 
-          {activeTab !== 'Asosiy' && activeTab !== 'Kompyuterlar' && activeTab !== 'Ombor va Bar' && (
+          {activeTab !== 'Asosiy' && activeTab !== 'Kompyuterlar' && activeTab !== 'Ombor va Bar' && activeTab !== 'Tariflar' && (
             <div className="h-full flex flex-col items-center justify-center text-center">
               <h2 className="text-2xl font-black text-white uppercase">{activeTab} bo'limi</h2>
               <p className="text-[#667070] mt-2 font-medium">Bu bo'lim ustida ish olib borilmoqda.</p>
