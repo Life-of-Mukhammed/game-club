@@ -4,31 +4,26 @@
 
 @layer base {
   :root {
-    --background: 180 15% 10%;
+    --background: 180 35% 4%;
     --foreground: 180 5% 95%;
-    --card: 180 15% 12%;
+    --card: 180 25% 8%;
     --card-foreground: 180 5% 95%;
-    --popover: 180 15% 12%;
+    --popover: 180 25% 8%;
     --popover-foreground: 180 5% 95%;
     --primary: 180 100% 50%;
     --primary-foreground: 180 100% 5%;
-    --secondary: 150 70% 50%;
-    --secondary-foreground: 150 70% 5%;
-    --muted: 180 10% 20%;
-    --muted-foreground: 180 5% 60%;
-    --accent: 150 70% 50%;
-    --accent-foreground: 150 70% 5%;
+    --secondary: 180 20% 15%;
+    --secondary-foreground: 180 100% 50%;
+    --muted: 180 20% 12%;
+    --muted-foreground: 180 10% 50%;
+    --accent: 180 100% 50%;
+    --accent-foreground: 180 100% 5%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 180 15% 20%;
-    --input: 180 15% 15%;
+    --border: 180 20% 15%;
+    --input: 180 20% 12%;
     --ring: 180 100% 50%;
-    --radius: 0.75rem;
-    --chart-1: 180 100% 50%;
-    --chart-2: 150 70% 50%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
+    --radius: 0.5rem;
   }
 }
 
@@ -37,15 +32,15 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground selection:bg-primary/30 selection:text-primary;
+    @apply bg-[#080c0c] text-foreground selection:bg-primary/30 selection:text-primary;
   }
 }
 
 .gaming-gradient-bg {
-  background: radial-gradient(circle at top right, hsla(180, 100%, 50%, 0.05), transparent),
-              radial-gradient(circle at bottom left, hsla(150, 70%, 50%, 0.05), transparent);
+  background: radial-gradient(circle at top left, hsla(180, 100%, 50%, 0.03), transparent),
+              linear-gradient(to bottom right, #080c0c, #0d1515);
 }
 
 .input-focus-glow:focus-within {
-  box-shadow: 0 0 15px hsla(180, 100%, 50%, 0.2);
+  box-shadow: 0 0 10px hsla(180, 100%, 50%, 0.1);
 }
