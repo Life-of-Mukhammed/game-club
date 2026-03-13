@@ -83,15 +83,39 @@ export default function DashboardPage() {
 
   const SidebarContent = ({ collapsed = false }) => (
     <div className="flex flex-col h-full">
-      <div className={cn("flex items-center gap-3 mb-10 px-2 transition-all duration-300", collapsed ? "justify-center px-0" : "px-2")}>
-        <div className="h-9 w-9 shrink-0 flex items-center justify-center rounded-lg bg-primary/10 border border-primary/20">
-          <Gamepad2 className="h-5 w-5 text-primary" />
-        </div>
-        {!collapsed && (
-          <div className="flex flex-col overflow-hidden animate-in fade-in duration-300">
-            <span className="font-black text-[14px] text-white leading-tight uppercase tracking-tight whitespace-nowrap">Kivo Game</span>
-            <span className="text-[9px] text-primary/70 font-bold uppercase tracking-widest leading-none whitespace-nowrap">Management</span>
+      <div className={cn("flex flex-col mb-10 transition-all duration-300", collapsed ? "items-center px-0" : "px-2")}>
+        <div className={cn("flex items-center w-full", collapsed ? "justify-center" : "justify-between")}>
+          <div className="flex items-center gap-3">
+            <div className="h-9 w-9 shrink-0 flex items-center justify-center rounded-lg bg-primary/10 border border-primary/20">
+              <Gamepad2 className="h-5 w-5 text-primary" />
+            </div>
+            {!collapsed && (
+              <div className="flex flex-col overflow-hidden animate-in fade-in duration-300">
+                <span className="font-black text-[14px] text-white leading-tight uppercase tracking-tight whitespace-nowrap">Kivo Game</span>
+                <span className="text-[9px] text-primary/70 font-bold uppercase tracking-widest leading-none whitespace-nowrap">Management</span>
+              </div>
+            )}
           </div>
+          
+          {/* Toggle Button for Desktop (Expanded) */}
+          {!collapsed && (
+            <button 
+              onClick={() => setIsCollapsed(true)}
+              className="hidden lg:flex h-7 w-7 items-center justify-center rounded-lg bg-white/5 border border-white/10 text-[#444f4f] hover:text-primary hover:border-primary/30 transition-all animate-in fade-in duration-500"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+
+        {/* Toggle Button for Desktop (Collapsed) */}
+        {collapsed && (
+          <button 
+            onClick={() => setIsCollapsed(false)}
+            className="hidden lg:flex h-8 w-8 mt-4 items-center justify-center rounded-lg bg-white/5 border border-white/10 text-[#444f4f] hover:text-primary hover:border-primary/30 transition-all animate-in zoom-in duration-300"
+          >
+            <ChevronRightIcon className="h-4 w-4" />
+          </button>
         )}
       </div>
 
@@ -146,14 +170,6 @@ export default function DashboardPage() {
             </button>
           )}
         </div>
-
-        {/* Toggle Collapse Button for Desktop */}
-        <button 
-          onClick={() => setIsCollapsed(!isCollapsed)}
-          className="hidden lg:flex w-8 h-8 mx-auto items-center justify-center rounded-full bg-white/5 border border-white/10 text-[#444f4f] hover:text-primary hover:border-primary/30 transition-all mb-2"
-        >
-          {isCollapsed ? <ChevronRightIcon className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-        </button>
       </div>
     </div>
   );
