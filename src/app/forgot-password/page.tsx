@@ -16,12 +16,16 @@ import {
   CheckCircle2,
   Check,
   RefreshCw,
-  Info
+  Eye,
+  EyeOff,
+  Bell,
+  User,
+  RotateCw
 } from 'lucide-react';
 import { KivoLogo } from '@/components/ui/logo';
 import { cn } from '@/lib/utils';
 
-type Step = 'phone' | 'otp' | 'success';
+type Step = 'phone' | 'otp' | 'reset' | 'success';
 
 export default function ForgotPasswordPage() {
   const [step, setStep] = useState<Step>('phone');
@@ -30,6 +34,11 @@ export default function ForgotPasswordPage() {
   const [isVerified, setIsVerified] = useState(false);
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [timer, setTimer] = useState(119); // 01:59
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   const CORRECT_CODE = '123456';
@@ -92,6 +101,7 @@ export default function ForgotPasswordPage() {
       if (enteredCode === CORRECT_CODE) {
         setIsError(false);
         setIsVerified(true);
+        setTimeout(() => setStep('reset'), 800);
       } else {
         setIsError(true);
         setIsVerified(false);
@@ -106,6 +116,122 @@ export default function ForgotPasswordPage() {
     }
   }, [otp]);
 
+  // Reset Password Screen (Step: reset)
+  if (step === 'reset') {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#051111] text-white font-body selection:bg-primary/30 relative">
+        {/* Header from image */}
+        <header className="flex items-center justify-between p-6 md:px-12 w-full">
+          <KivoLogo />
+          <div className="flex items-center gap-4">
+            <button className="h-10 w-10 flex items-center justify-center rounded-full bg-primary/5 border border-primary/20 text-primary hover:bg-primary/10 transition-all">
+              <Bell className="h-5 w-5" />
+            </button>
+            <button className="h-10 w-10 flex items-center justify-center rounded-full bg-primary/5 border border-primary/20 text-primary hover:bg-primary/10 transition-all">
+              <User className="h-5 w-5" />
+            </button>
+          </div>
+        </header>
+
+        {/* Main Card Container */}
+        <main className="flex-1 flex flex-col items-center justify-center p-6 -mt-10">
+          <div className="w-full max-w-[540px] bg-[#0a1f1f]/80 border border-white/5 rounded-3xl p-10 space-y-8 animate-in fade-in zoom-in-95 duration-500 shadow-2xl backdrop-blur-sm">
+            
+            <div className="space-y-4">
+              <div className="h-1 w-12 bg-primary/40 rounded-full" />
+              <h1 className="text-4xl font-black tracking-tight text-white uppercase">
+                Yangi parol o'rnatish
+              </h1>
+              <p className="text-primary/60 text-sm leading-relaxed font-medium">
+                Hisobingiz xavfsizligini ta'minlash uchun kamida 8 ta belgidan iborat kuchli paroldan foydalaning.
+              </p>
+            </div>
+
+            <div className="space-y-6">
+              {/* Password Field */}
+              <div className="space-y-3">
+                <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">
+                  Yangi parol
+                </label>
+                <div className="relative">
+                  <input 
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Parolni kiriting"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full h-16 bg-[#081414]/50 border border-primary/10 rounded-xl px-5 text-white font-bold focus:outline-none focus:border-primary/40 transition-all"
+                  />
+                  <button 
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-5 top-1/2 -translate-y-1/2 text-primary/40 hover:text-primary"
+                  >
+                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Confirm Password Field */}
+              <div className="space-y-3">
+                <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">
+                  Parolni tasdiqlash
+                </label>
+                <div className="relative">
+                  <input 
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Parolni qayta kiriting"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    className="w-full h-16 bg-[#081414]/50 border border-primary/10 rounded-xl px-5 text-white font-bold focus:outline-none focus:border-primary/40 transition-all"
+                  />
+                  <button 
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-5 top-1/2 -translate-y-1/2 text-primary/40 hover:text-primary"
+                  >
+                    {showConfirmPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Strength Indicators from image */}
+              <div className="space-y-4 pt-2">
+                <div className="flex gap-2">
+                  <div className="h-1 flex-1 bg-primary rounded-full shadow-[0_0_10px_rgba(0,255,255,0.5)]" />
+                  <div className="h-1 flex-1 bg-primary rounded-full shadow-[0_0_10px_rgba(0,255,255,0.5)]" />
+                  <div className="h-1 flex-1 bg-primary rounded-full shadow-[0_0_10px_rgba(0,255,255,0.5)]" />
+                  <div className="h-1 flex-1 bg-white/10 rounded-full" />
+                </div>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
+                  PAROL KUCHI: O'RTACHA
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-6 pt-4">
+              <Button 
+                onClick={() => setStep('success')}
+                className="w-full h-16 bg-primary text-black font-black uppercase tracking-[0.2em] rounded-2xl shadow-[0_0_30px_rgba(0,255,255,0.4)] hover:bg-primary/90 active:scale-[0.98] transition-all flex items-center justify-center gap-3"
+              >
+                PAROLNI YANGILASH <RotateCw className="h-5 w-5" />
+              </Button>
+
+              <div className="text-center">
+                <Link href="/login" className="text-[11px] font-black uppercase tracking-widest text-primary/40 hover:text-primary transition-colors">
+                  Bekor qilish va tizimga qaytish
+                </Link>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <footer className="p-8 text-center opacity-30 mt-auto">
+          <p className="text-[10px] font-black uppercase tracking-[0.2em]">
+            © 2024 KIVO GAME CLUB MANAGEMENT SYSTEM. BARCHA HUQUQLAR HIMOYALANGAN.
+          </p>
+        </footer>
+      </div>
+    );
+  }
+
   if (step === 'success') {
     return (
       <div className="min-h-screen flex flex-col bg-[#050c0c] text-white items-center justify-center p-6 text-center gaming-gradient-bg font-body">
@@ -114,13 +240,13 @@ export default function ForgotPasswordPage() {
             <CheckCircle2 className="h-12 w-12 text-primary" />
           </div>
           <div className="space-y-3">
-            <h1 className="text-3xl font-black tracking-tight uppercase">Muvaffaqiyatli!</h1>
-            <p className="text-muted-foreground/60 text-sm leading-relaxed">
-              Hisobingiz tasdiqlandi. Endi yangi parolni o'rnatish bosqichiga o'tishingiz mumkin.
+            <h1 className="text-3xl font-black tracking-tight uppercase text-white">Muvaffaqiyatli!</h1>
+            <p className="text-muted-foreground/60 text-sm leading-relaxed font-medium">
+              Sizning parolingiz muvaffaqiyatli yangilandi. Endi yangi parol bilan tizimga kirishingiz mumkin.
             </p>
           </div>
           <Button asChild className="h-16 w-full bg-primary text-black font-black rounded-2xl uppercase tracking-[0.2em] hover:bg-primary/90 shadow-[0_10px_30px_rgba(0,255,255,0.2)]">
-            <Link href="/login">DAVOM ETISH</Link>
+            <Link href="/login">KIRISH SAHIFASIGA O'TISH</Link>
           </Button>
         </div>
       </div>
@@ -176,25 +302,25 @@ export default function ForgotPasswordPage() {
                       : isVerified
                         ? "border-primary text-primary"
                         : val 
-                          ? "border-primary text-primary" 
+                          ? "border-primary text-primary shadow-[0_4px_0_-2px_rgba(0,255,255,0.4)]" 
                           : "border-white/20 text-white focus:border-primary"
                   )}
                 />
               ))}
             </div>
 
-            {/* Timer Blocks */}
+            {/* Timer Blocks - Hidden when Error */}
             {!isError && !isVerified && (
               <div className="flex items-center justify-center gap-4">
                 <div className="space-y-2">
-                  <div className="h-14 w-14 md:h-16 md:w-16 flex items-center justify-center rounded-xl bg-[#0a1818] border border-primary/20 text-2xl font-bold text-primary">
+                  <div className="h-14 w-14 md:h-16 md:w-16 flex items-center justify-center rounded-xl bg-[#0a1818] border border-primary/20 text-2xl font-bold text-primary shadow-[0_0_15px_rgba(0,255,255,0.1)]">
                     {mins}
                   </div>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Daqiqa</p>
                 </div>
                 <span className="text-2xl font-bold text-primary mb-6">:</span>
                 <div className="space-y-2">
-                  <div className="h-14 w-14 md:h-16 md:w-16 flex items-center justify-center rounded-xl bg-[#0a1818] border border-primary/20 text-2xl font-bold text-primary">
+                  <div className="h-14 w-14 md:h-16 md:w-16 flex items-center justify-center rounded-xl bg-[#0a1818] border border-primary/20 text-2xl font-bold text-primary shadow-[0_0_15px_rgba(0,255,255,0.1)]">
                     {secs}
                   </div>
                   <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Soniya</p>
@@ -206,18 +332,26 @@ export default function ForgotPasswordPage() {
             {isError && (
               <div className="mx-auto w-fit px-6 py-3 rounded-full border border-destructive/20 bg-destructive/5 flex items-center gap-3 animate-in slide-in-from-top-4">
                 <TriangleAlert className="h-4 w-4 text-destructive" />
-                <span className="text-xs font-bold text-destructive uppercase tracking-wider">Kod kelmadimi?</span>
+                <span className="text-xs font-bold text-destructive uppercase tracking-wider">Kod noto'g'ri kiritildi!</span>
+              </div>
+            )}
+
+            {/* Success Badge */}
+            {isVerified && (
+              <div className="mx-auto w-fit px-6 py-3 rounded-full border border-primary/20 bg-primary/5 flex items-center gap-3 animate-in slide-in-from-top-4">
+                <CheckCircle2 className="h-4 w-4 text-primary" />
+                <span className="text-xs font-bold text-primary uppercase tracking-wider">Kod to'g'ri kiritildi</span>
               </div>
             )}
 
             {/* Actions */}
             <div className="space-y-8 flex flex-col items-center">
               <Button 
-                onClick={() => isVerified ? setStep('success') : handleVerify()}
+                onClick={() => isVerified ? setStep('reset') : handleVerify()}
                 className={cn(
-                  "h-16 w-full max-w-[440px] font-bold text-black rounded-2xl text-base tracking-wider uppercase transition-all",
+                  "h-16 w-full max-w-[440px] font-black text-black rounded-2xl text-base tracking-widest uppercase transition-all",
                   isVerified || (!isError && otp.join('').length === 6)
-                    ? "bg-primary shadow-[0_0_30px_rgba(0,255,255,0.4)] hover:bg-primary/90" 
+                    ? "bg-primary shadow-[0_0_30px_rgba(0,255,255,0.5)] hover:bg-primary/90" 
                     : "bg-primary/80 hover:bg-primary text-black shadow-none"
                 )}
               >
@@ -310,7 +444,7 @@ export default function ForgotPasswordPage() {
 
       <footer className="p-12 text-center mt-auto opacity-30">
         <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground">
-          © 2025 KIVO MANAGEMENT SYSTEM. SECURE ACCESS POINT.
+          © 2024 KIVO MANAGEMENT SYSTEM. SECURE ACCESS POINT.
         </p>
       </footer>
     </div>
