@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useState } from 'react';
@@ -66,61 +65,64 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4 md:p-8 gaming-gradient-bg font-body">
-      <div className="flex w-full max-w-5xl overflow-hidden rounded-xl border border-white/5 bg-[#0d1515] shadow-2xl md:flex-row h-[650px]">
+    <div className="flex min-h-screen items-center justify-center p-4 md:p-8 gaming-gradient-bg font-body overflow-y-auto">
+      <div className="flex w-full max-w-5xl overflow-hidden rounded-xl border border-white/5 bg-[#0d1515] shadow-2xl flex-col md:flex-row min-h-[500px] md:h-[650px]">
         
-        {/* Chap tomon: Brending */}
-        <div className="relative hidden w-1/2 flex-col items-center justify-center bg-[#080c0c]/50 p-12 text-center md:flex border-r border-white/5">
+        {/* Chap tomon: Brending (Mobilda pastda yoki yashirin bo'lishi mumkin, lekin biz uni chiroyli saqlaymiz) */}
+        <div className="relative hidden w-full md:w-1/2 flex-col items-center justify-center bg-[#080c0c]/50 p-8 md:p-12 text-center md:flex border-b md:border-b-0 md:border-r border-white/5">
           <div className="z-10 space-y-6">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-xl bg-primary/5 border border-primary/20 shadow-[0_0_20px_rgba(0,255,255,0.15)]">
               <Gamepad2 className="h-8 w-8 text-primary" />
             </div>
             
             <div className="space-y-4">
-              <h1 className="text-4xl font-black tracking-tight text-white flex items-center justify-center gap-2 uppercase">
+              <h1 className="text-3xl md:text-4xl font-black tracking-tight text-white flex items-center justify-center gap-2 uppercase">
                 KIVO <span className="text-primary bg-primary/10 px-2 rounded">HUB</span>
               </h1>
-              <p className="mx-auto max-w-[280px] text-sm font-medium leading-relaxed text-muted-foreground/80">
+              <p className="mx-auto max-w-[280px] text-xs md:text-sm font-medium leading-relaxed text-muted-foreground/80">
                 Zamonaviy o'yin arenalari uchun mukammal boshqaruv markazi.
               </p>
             </div>
 
-            <div className="mt-8 space-y-4">
-              <div className="p-4 bg-primary/5 border border-primary/10 rounded-xl text-left">
-                <p className="text-[10px] text-primary font-black uppercase tracking-widest mb-2">Admin Account</p>
-                <p className="text-xs text-white/80 font-medium">Tel: {DEMO_ADMIN_PHONE}</p>
-                <p className="text-xs text-white/80 font-medium">Parol: {DEMO_ADMIN_PASSWORD}</p>
+            <div className="mt-4 md:mt-8 space-y-3 md:space-y-4">
+              <div className="p-3 md:p-4 bg-primary/5 border border-primary/10 rounded-xl text-left">
+                <p className="text-[9px] md:text-[10px] text-primary font-black uppercase tracking-widest mb-1 md:mb-2">Admin Account</p>
+                <p className="text-[10px] md:text-xs text-white/80 font-medium">Tel: {DEMO_ADMIN_PHONE}</p>
+                <p className="text-[10px] md:text-xs text-white/80 font-medium">Parol: {DEMO_ADMIN_PASSWORD}</p>
               </div>
-              <div className="p-4 bg-primary/5 border border-primary/10 rounded-xl text-left">
-                <p className="text-[10px] text-primary font-black uppercase tracking-widest mb-2">User Account</p>
-                <p className="text-xs text-white/80 font-medium">Tel: {DEMO_USER_PHONE}</p>
-                <p className="text-xs text-white/80 font-medium">Parol: {DEMO_USER_PASSWORD}</p>
+              <div className="p-3 md:p-4 bg-primary/5 border border-primary/10 rounded-xl text-left">
+                <p className="text-[9px] md:text-[10px] text-primary font-black uppercase tracking-widest mb-1 md:mb-2">User Account</p>
+                <p className="text-[10px] md:text-xs text-white/80 font-medium">Tel: {DEMO_USER_PHONE}</p>
+                <p className="text-[10px] md:text-xs text-white/80 font-medium">Parol: {DEMO_USER_PASSWORD}</p>
               </div>
             </div>
           </div>
         </div>
 
         {/* O'ng tomon: Login Formasi */}
-        <div className="flex w-full flex-col justify-center bg-[#111a1a] p-8 md:w-1/2 md:p-12 lg:p-16">
-          <div className="max-w-md mx-auto w-full space-y-8">
-            <div className="space-y-2">
-              <h2 className="text-3xl font-black tracking-tight text-white uppercase">Xush Kelibsiz</h2>
-              <p className="text-sm text-muted-foreground/60 font-medium">Klub boshqaruv paneliga kiring</p>
+        <div className="flex w-full flex-col justify-center bg-[#111a1a] p-6 md:p-12 lg:p-16 md:w-1/2">
+          <div className="max-w-md mx-auto w-full space-y-6 md:space-y-8">
+            <div className="space-y-2 text-center md:text-left">
+              <div className="md:hidden mx-auto mb-4 h-10 w-10 flex items-center justify-center rounded-lg bg-primary/10 border border-primary/20">
+                <Gamepad2 className="h-5 w-5 text-primary" />
+              </div>
+              <h2 className="text-2xl md:text-3xl font-black tracking-tight text-white uppercase">Xush Kelibsiz</h2>
+              <p className="text-xs md:text-sm text-muted-foreground/60 font-medium">Klub boshqaruv paneliga kiring</p>
             </div>
 
-            <form className="space-y-6" onSubmit={handleLogin}>
-              <div className="space-y-5">
+            <form className="space-y-5 md:space-y-6" onSubmit={handleLogin}>
+              <div className="space-y-4 md:space-y-5">
                 {/* Telefon raqami */}
                 <div className="space-y-2">
-                  <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/80">Telefon</label>
+                  <label className="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-muted-foreground/80">Telefon</label>
                   <div className="relative group">
                     <Phone className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/40 group-focus-within:text-primary transition-colors" />
                     <Input 
                       type="tel" 
                       placeholder="+998 90 123 45 67" 
                       value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(setPhoneNumberValue(e.target.value))}
-                      className="h-14 border-white/5 bg-[#080c0c] pl-12 text-white font-bold focus:border-primary/50 focus:ring-primary/10 transition-all rounded-xl"
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      className="h-12 md:h-14 border-white/5 bg-[#080c0c] pl-12 text-white font-bold focus:border-primary/50 focus:ring-primary/10 transition-all rounded-xl text-sm"
                       required
                     />
                   </div>
@@ -129,9 +131,9 @@ export default function LoginPage() {
                 {/* Parol */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/80">Parol</label>
-                    <Link href="/forgot-password" size="sm" className="text-[10px] text-primary hover:underline font-black uppercase tracking-tight">
-                      Parolni unutdingizmi?
+                    <label className="text-[9px] md:text-[10px] font-black uppercase tracking-widest text-muted-foreground/80">Parol</label>
+                    <Link href="/forgot-password" size="sm" className="text-[9px] md:text-[10px] text-primary hover:underline font-black uppercase tracking-tight">
+                      Unutdingizmi?
                     </Link>
                   </div>
                   <div className="relative group">
@@ -141,7 +143,7 @@ export default function LoginPage() {
                       placeholder="••••••••" 
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="h-14 border-white/5 bg-[#080c0c] pl-12 pr-12 text-white font-bold focus:border-primary/50 focus:ring-primary/10 transition-all rounded-xl"
+                      className="h-12 md:h-14 border-white/5 bg-[#080c0c] pl-12 pr-12 text-white font-bold focus:border-primary/50 focus:ring-primary/10 transition-all rounded-xl text-sm"
                       required
                     />
                     <button 
@@ -157,8 +159,8 @@ export default function LoginPage() {
 
               {/* Tizimda qolish */}
               <div className="flex items-center space-x-2">
-                <Checkbox id="remember" className="h-5 w-5 border-white/10 data-[state=checked]:bg-primary data-[state=checked]:border-primary" />
-                <label htmlFor="remember" className="text-xs font-medium text-muted-foreground/60 cursor-pointer">
+                <Checkbox id="remember" className="h-4 w-4 border-white/10 data-[state=checked]:bg-primary data-[state=checked]:border-primary" />
+                <label htmlFor="remember" className="text-[10px] md:text-xs font-medium text-muted-foreground/60 cursor-pointer">
                   Tizimda qolish
                 </label>
               </div>
@@ -167,7 +169,7 @@ export default function LoginPage() {
               <Button 
                 type="submit" 
                 disabled={isLoading}
-                className="h-14 w-full bg-primary font-black text-black hover:bg-primary/90 shadow-[0_4px_20px_rgba(0,255,255,0.2)] transition-all active:scale-[0.98] rounded-xl uppercase tracking-[0.2em]"
+                className="h-12 md:h-14 w-full bg-primary font-black text-black hover:bg-primary/90 shadow-[0_4px_20px_rgba(0,255,255,0.2)] transition-all active:scale-[0.98] rounded-xl uppercase tracking-[0.2em] text-xs md:text-sm"
               >
                 {isLoading ? (
                   <Loader2 className="h-5 w-5 animate-spin" />
@@ -177,7 +179,7 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            <div className="text-center text-xs">
+            <div className="text-center text-[10px] md:text-xs">
               <span className="text-muted-foreground/50 font-medium">Hisobingiz yo'qmi? </span>
               <Link href="/register" className="font-black text-primary hover:underline uppercase tracking-tight">
                 Ro'yxatdan o'ting
@@ -185,7 +187,7 @@ export default function LoginPage() {
             </div>
 
             {/* Pastki ijtimoiy piktogrammalar */}
-            <div className="flex items-center justify-center gap-6 pt-4 opacity-30">
+            <div className="flex items-center justify-center gap-6 pt-2 md:pt-4 opacity-30">
               <Instagram className="h-4 w-4 cursor-pointer hover:text-primary transition-colors" />
               <Globe className="h-4 w-4 cursor-pointer hover:text-primary transition-colors" />
               <Facebook className="h-4 w-4 cursor-pointer hover:text-primary transition-colors" />
@@ -195,9 +197,4 @@ export default function LoginPage() {
       </div>
     </div>
   );
-}
-
-// Yordamchi funksiya telefon raqamini formatlash uchun (agar kerak bo'lsa)
-function setPhoneNumberValue(value: string) {
-  return value;
 }
