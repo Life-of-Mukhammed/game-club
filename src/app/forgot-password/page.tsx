@@ -14,12 +14,13 @@ import {
   X,
   ShieldCheck,
   RefreshCcw,
-  TriangleAlert
+  TriangleAlert,
+  CheckCircle2
 } from 'lucide-react';
 import { KivoLogo } from '@/components/ui/logo';
 import { cn } from '@/lib/utils';
 
-type Step = 'phone' | 'otp';
+type Step = 'phone' | 'otp' | 'success';
 
 export default function ForgotPasswordPage() {
   const [step, setStep] = useState<Step>('phone');
@@ -37,16 +38,17 @@ export default function ForgotPasswordPage() {
   };
 
   const handleOtpChange = (index: number, value: string) => {
-    if (value.length > 1) return; // Faqat 1ta belgi
-    if (!/^\d*$/.test(value)) return; // Faqat raqamlar
+    // Faqat bitta raqamni qabul qilish
+    const val = value.slice(-1);
+    if (!/^\d*$/.test(val)) return;
 
     const newOtp = [...otp];
-    newOtp[index] = value;
+    newOtp[index] = val;
     setOtp(newOtp);
     setIsError(false);
 
     // Keyingi inputga o'tish
-    if (value && index < 5) {
+    if (val && index < 5) {
       inputRefs.current[index + 1]?.focus();
     }
   };
@@ -59,13 +61,45 @@ export default function ForgotPasswordPage() {
 
   const handleVerify = () => {
     const enteredCode = otp.join('');
-    if (enteredCode.length < 6 || enteredCode !== CORRECT_CODE) {
-      setIsError(true);
-    } else {
-      setIsError(false);
-      alert('Muvaffaqiyatli! Parolni yangilash sahifasiga o’ting.');
+    if (enteredCode.length === 6) {
+      if (enteredCode === CORRECT_CODE) {
+        setIsError(false);
+        setStep('success');
+      } else {
+        setIsError(true);
+      }
     }
   };
+
+  // Har safar OTP o'zgarganda tekshirish (agar 6ta raqam to'lgan bo'lsa)
+  useEffect(() => {
+    const enteredCode = otp.join('');
+    if (enteredCode.length === 6) {
+      handleVerify();
+    }
+  }, [otp]);
+
+  // Muvaffaqiyatli tasdiqlash sahifasi
+  if (step === 'success') {
+    return (
+      <div className="min-h-screen flex flex-col bg-[#050c0c] text-white items-center justify-center p-6 text-center gaming-gradient-bg">
+        <div className="space-y-8 animate-in fade-in zoom-in duration-500 max-w-sm">
+          <div className="mx-auto h-24 w-24 rounded-3xl bg-primary/10 border border-primary/20 flex items-center justify-center shadow-[0_0_50px_rgba(0,255,255,0.15)]">
+            <CheckCircle2 className="h-12 w-12 text-primary" />
+          </div>
+          <div className="space-y-3">
+            <h1 className="text-3xl font-black tracking-tight uppercase tracking-wider">TASDIQLANDI!</h1>
+            <p className="text-muted-foreground/60 text-sm leading-relaxed">
+              Sizning hisobingiz muvaffaqiyatli tasdiqlandi. Endi yangi parolni o'rnatishingiz mumkin.
+            </p>
+          </div>
+          <Button asChild className="h-16 w-full bg-primary text-black font-black rounded-2xl uppercase tracking-[0.2em] hover:bg-primary/90 shadow-[0_10px_30px_rgba(0,255,255,0.2)]">
+            <Link href="/login">KIRISHGA QAYTISH</Link>
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   if (step === 'otp') {
     return (
@@ -76,11 +110,11 @@ export default function ForgotPasswordPage() {
             <div className="flex items-center justify-center rounded-lg">
               <ShieldCheck className="h-5 w-5 text-primary" />
             </div>
-            <span className="text-sm font-bold tracking-tight text-white/90">Tasdiqlash</span>
+            <span className="text-sm font-bold tracking-tight text-white/90 uppercase tracking-widest">Tasdiqlash</span>
           </div>
-          <Link href="/login" className="h-10 w-10 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
+          <button onClick={() => setStep('phone')} className="h-10 w-10 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
             <X className="h-5 w-5 text-white/40" />
-          </Link>
+          </button>
         </header>
 
         {/* Main Content */}
@@ -88,12 +122,12 @@ export default function ForgotPasswordPage() {
           <div className="w-full max-w-[580px] text-center space-y-10 animate-in fade-in zoom-in-95 duration-500">
             
             <div className="space-y-4">
-              <p className="text-muted-foreground/40 text-xs tracking-wider">
-                Iltimos, 6 xonali kodni kiriting.
+              <p className="text-muted-foreground/40 text-[10px] font-bold uppercase tracking-[0.3em]">
+                Iltimos, 6 xonali kodni kiriting
               </p>
             </div>
 
-            {/* OTP Input Slots */}
+            {/* OTP Input Slots - Tall (Poly) style */}
             <div className="flex justify-center gap-2 md:gap-3">
               {otp.map((val, i) => (
                 <input
@@ -108,24 +142,29 @@ export default function ForgotPasswordPage() {
                   className={cn(
                     "w-12 h-20 md:w-16 md:h-24 flex items-center justify-center rounded-2xl border-2 text-3xl font-bold bg-[#0a1f1f] text-center focus:outline-none transition-all",
                     isError 
-                      ? "border-[#ef4444] text-white" 
+                      ? "border-[#ef4444] text-white shadow-[0_0_20px_rgba(239,68,68,0.1)]" 
                       : val 
-                        ? "border-primary text-primary" 
+                        ? "border-primary text-primary shadow-[0_0_15px_rgba(0,255,255,0.1)]" 
                         : "border-primary/10 text-white focus:border-primary/40"
                   )}
                 />
               ))}
             </div>
 
-            {/* Error Message Box */}
+            {/* Error Message Box (Aynan rasmdagidek) */}
             {isError && (
-              <div className="mx-auto w-full max-w-[520px] p-4 rounded-2xl border border-[#ef4444]/20 bg-[#ef4444]/5 flex items-center gap-4 text-left animate-in slide-in-from-top-2">
-                <div className="h-6 w-6 rounded-full border border-[#ef4444]/30 flex items-center justify-center shrink-0">
-                   <TriangleAlert className="h-3 w-3 text-[#ef4444]" />
+              <div className="mx-auto w-full max-w-[520px] p-5 rounded-2xl border border-[#ef4444]/20 bg-[#ef4444]/5 flex items-center gap-4 text-left animate-in slide-in-from-top-2">
+                <div className="h-8 w-8 rounded-xl border border-[#ef4444]/30 flex items-center justify-center shrink-0 bg-[#ef4444]/10">
+                   <TriangleAlert className="h-4 w-4 text-[#ef4444]" />
                 </div>
-                <p className="text-[13px] text-[#ef4444] font-medium leading-tight">
-                  Kod noto'g'ri yoki muddati o'tgan. Iltimos, qaytadan urinib ko'ring
-                </p>
+                <div>
+                   <p className="text-[14px] text-[#ef4444] font-bold leading-tight uppercase tracking-tight">
+                     Kod noto'g'ri
+                   </p>
+                   <p className="text-[11px] text-[#ef4444]/60 font-medium">
+                     Kiritilgan kod xato yoki muddati o'tgan. Iltimos, qaytadan urinib ko'ring.
+                   </p>
+                </div>
               </div>
             )}
 
@@ -135,12 +174,12 @@ export default function ForgotPasswordPage() {
                 onClick={handleVerify}
                 className="h-16 w-full max-w-[520px] bg-primary font-black text-black hover:bg-primary/90 shadow-[0_10px_40px_rgba(0,255,255,0.2)] transition-all active:scale-[0.98] rounded-2xl text-sm tracking-[0.2em] uppercase"
               >
-                Tasdiqlash
+                TASDIQLASH
               </Button>
 
-              <div className="flex flex-col items-center gap-3">
-                <span className="text-[10px] text-muted-foreground/40 font-bold uppercase tracking-widest">Kod kelmadimi?</span>
-                <button className="flex items-center gap-2 text-primary hover:text-primary/80 transition-colors text-xs font-bold border-b border-primary/30 pb-0.5 tracking-wide">
+              <div className="flex flex-col items-center gap-4">
+                <span className="text-[10px] text-muted-foreground/40 font-bold uppercase tracking-[0.2em]">Kod kelmadimi?</span>
+                <button className="flex items-center gap-2 text-primary hover:text-primary/80 transition-colors text-xs font-bold border-b border-primary/20 pb-0.5 tracking-widest uppercase">
                   <RefreshCcw className="h-3.5 w-3.5" />
                   Kodni qayta yuborish
                 </button>
