@@ -29,9 +29,9 @@ import {
   Clock,
   Store,
   BarChart,
-  FileText,
   Menu,
-  X
+  ChevronLeft,
+  ChevronRight as ChevronRightIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -45,6 +45,7 @@ export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState('Asosiy');
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
   useEffect(() => {
     const isLoggedIn = localStorage.getItem('isLoggedIn');
@@ -80,16 +81,18 @@ export default function DashboardPage() {
     );
   }
 
-  const SidebarContent = () => (
+  const SidebarContent = ({ collapsed = false }) => (
     <div className="flex flex-col h-full">
-      <div className="flex items-center gap-3 mb-10 px-2">
-        <div className="h-9 w-9 flex items-center justify-center rounded-lg bg-primary/10 border border-primary/20">
+      <div className={cn("flex items-center gap-3 mb-10 px-2 transition-all duration-300", collapsed ? "justify-center px-0" : "px-2")}>
+        <div className="h-9 w-9 shrink-0 flex items-center justify-center rounded-lg bg-primary/10 border border-primary/20">
           <Gamepad2 className="h-5 w-5 text-primary" />
         </div>
-        <div className="flex flex-col">
-          <span className="font-black text-[14px] text-white leading-tight uppercase tracking-tight">Kivo Game</span>
-          <span className="text-[9px] text-primary/70 font-bold uppercase tracking-widest leading-none">Management</span>
-        </div>
+        {!collapsed && (
+          <div className="flex flex-col overflow-hidden animate-in fade-in duration-300">
+            <span className="font-black text-[14px] text-white leading-tight uppercase tracking-tight whitespace-nowrap">Kivo Game</span>
+            <span className="text-[9px] text-primary/70 font-bold uppercase tracking-widest leading-none whitespace-nowrap">Management</span>
+          </div>
+        )}
       </div>
 
       <nav className="flex-1 space-y-1.5">
@@ -100,43 +103,57 @@ export default function DashboardPage() {
               setActiveTab(item.name);
               setIsMobileMenuOpen(false);
             }}
+            title={collapsed ? item.name : ""}
             className={cn(
-              "w-full flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all duration-200 group relative overflow-hidden",
+              "w-full flex items-center rounded-xl transition-all duration-200 group relative overflow-hidden",
+              collapsed ? "justify-center p-3" : "gap-3.5 px-4 py-3",
               activeTab === item.name 
                 ? "bg-primary text-black shadow-[0_0_30px_rgba(0,255,255,0.4)]" 
                 : "text-[#667070] hover:text-white hover:bg-white/5"
             )}
           >
-            <item.icon className={cn("h-5 w-5", activeTab === item.name ? "text-black" : "text-[#667070] group-hover:text-white")} />
-            <span className="text-sm font-bold">{item.name}</span>
+            <item.icon className={cn("h-5 w-5 shrink-0", activeTab === item.name ? "text-black" : "text-[#667070] group-hover:text-white")} />
+            {!collapsed && <span className="text-sm font-bold animate-in fade-in duration-300">{item.name}</span>}
           </button>
         ))}
       </nav>
 
       <div className="mt-auto space-y-4">
-        <button className="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-[#667070] hover:text-white hover:bg-white/5 transition-all">
-          <Settings className="h-5 w-5" />
-          <span className="text-sm font-bold">Sozlamalar</span>
+        <button className={cn("w-full flex items-center rounded-xl text-[#667070] hover:text-white hover:bg-white/5 transition-all", collapsed ? "justify-center p-3" : "gap-3.5 px-4 py-3")}>
+          <Settings className="h-5 w-5 shrink-0" />
+          {!collapsed && <span className="text-sm font-bold animate-in fade-in duration-300">Sozlamalar</span>}
         </button>
 
-        <div className="p-3 bg-[#0a1a1a]/50 border border-white/5 rounded-2xl flex items-center justify-between group">
+        <div className={cn("bg-[#0a1a1a]/50 border border-white/5 rounded-2xl flex items-center transition-all duration-300", collapsed ? "p-1.5 justify-center" : "p-3 justify-between group")}>
           <div className="flex items-center gap-3">
-            <Avatar className="h-10 w-10 border-2 border-primary/20 p-0.5">
+            <Avatar className="h-10 w-10 border-2 border-primary/20 p-0.5 shrink-0">
               <AvatarImage src="https://picsum.photos/seed/admin/100/100" className="rounded-full" />
               <AvatarFallback className="bg-primary/10 text-primary font-black">AD</AvatarFallback>
             </Avatar>
-            <div className="flex flex-col min-w-0">
-              <span className="text-xs font-black text-white truncate">Administrator</span>
-              <span className="text-[10px] text-primary/60 font-bold uppercase truncate">Sessiya: 04:20:12</span>
-            </div>
+            {!collapsed && (
+              <div className="flex flex-col min-w-0 animate-in fade-in duration-300">
+                <span className="text-xs font-black text-white truncate">Administrator</span>
+                <span className="text-[10px] text-primary/60 font-bold uppercase truncate">Sessiya: 04:20:12</span>
+              </div>
+            )}
           </div>
-          <button 
-            onClick={handleLogout}
-            className="p-1.5 text-[#444f4f] hover:text-primary transition-colors"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
+          {!collapsed && (
+            <button 
+              onClick={handleLogout}
+              className="p-1.5 text-[#444f4f] hover:text-primary transition-colors animate-in fade-in duration-300"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          )}
         </div>
+
+        {/* Toggle Collapse Button for Desktop */}
+        <button 
+          onClick={() => setIsCollapsed(!isCollapsed)}
+          className="hidden lg:flex w-8 h-8 mx-auto items-center justify-center rounded-full bg-white/5 border border-white/10 text-[#444f4f] hover:text-primary hover:border-primary/30 transition-all mb-2"
+        >
+          {isCollapsed ? <ChevronRightIcon className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+        </button>
       </div>
     </div>
   );
@@ -144,8 +161,11 @@ export default function DashboardPage() {
   return (
     <div className="flex h-screen bg-[#051111] text-white overflow-hidden font-body">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex w-[260px] bg-[#081414] border-r border-white/5 flex-col p-5 z-20">
-        <SidebarContent />
+      <aside className={cn(
+        "hidden lg:flex shrink-0 bg-[#081414] border-r border-white/5 flex-col p-5 z-20 transition-all duration-300",
+        isCollapsed ? "w-[88px]" : "w-[260px]"
+      )}>
+        <SidebarContent collapsed={isCollapsed} />
       </aside>
 
       {/* Main Content */}
@@ -193,7 +213,6 @@ export default function DashboardPage() {
           
           {activeTab === 'Analitika' && (
             <div className="animate-in fade-in duration-500 space-y-6 md:space-y-8">
-              {/* Toolbar */}
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                 <div className="flex p-1 bg-[#081414] border border-white/5 rounded-xl w-full md:w-auto overflow-x-auto">
                   {['Kunlik', 'Haftalik', 'Oylik'].map((t) => (
@@ -220,7 +239,6 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* Stat Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
                 {[
                   { label: 'UMUMIY TUSHUM', value: '0.00 UZS', icon: Wallet, desc: 'Ma\'lumot yo\'q' },
@@ -243,7 +261,6 @@ export default function DashboardPage() {
                 ))}
               </div>
 
-              {/* Main Visuals Grid */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 bg-[#081414]/50 border border-white/5 rounded-[24px] md:rounded-[32px] min-h-[300px] md:h-[440px] flex flex-col items-center justify-center text-center p-6 md:p-12 relative overflow-hidden">
                   <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200px] h-[200px] md:w-[340px] md:h-[340px] border border-white/5 rounded-full border-dashed animate-spin-slow opacity-20" />
@@ -308,7 +325,6 @@ export default function DashboardPage() {
                 <p className="text-xs md:text-sm text-[#444f4f] font-medium">Xodimlarni boshqarish va yangi a'zolarni qo'shish</p>
               </div>
 
-              {/* Central Empty State */}
               <div className="flex flex-col items-center justify-center py-6 md:py-10">
                 <div className="relative mb-8 md:mb-14 scale-75 md:scale-100">
                   <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[240px] h-[240px] md:w-[340px] md:h-[340px] border border-white/5 rounded-full" />
@@ -449,7 +465,7 @@ export default function DashboardPage() {
                 </div>
                 <div className="space-y-3 md:space-y-4 mb-8 md:mb-12">
                   <h4 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight">Hozircha ma'lumotlar yo'q</h4>
-                  <p className="text-xs md:text-sm text-[#444f4f] font-medium max-w-md mx-auto leading-relaxed">
+                  <p className="text-xs md:text-sm text-[#444f4f] font-medium max-md:mx-auto leading-relaxed">
                     Tizim ishga tushganda bu yerda statistika paydo bo'ladi.
                   </p>
                 </div>
@@ -479,13 +495,11 @@ export default function DashboardPage() {
             </div>
           )}
 
-          {/* Floating Action Button (FAB) */}
           <button className="fixed bottom-6 right-6 md:bottom-12 md:right-12 h-12 w-12 md:h-16 md:w-16 bg-primary rounded-xl md:rounded-2xl flex items-center justify-center text-black shadow-[0_0_40px_rgba(0,255,255,0.4)] hover:scale-110 active:scale-95 transition-all z-30">
             <Plus className="h-6 w-6 md:h-8 md:w-8 stroke-[3px]" />
           </button>
         </div>
 
-        {/* Footer */}
         <footer className="h-12 md:h-14 border-t border-white/5 flex items-center justify-between px-4 md:px-8 bg-[#051111] z-10 shrink-0">
           <div className="flex items-center gap-4 md:gap-8">
              <div className="flex items-center gap-2">
