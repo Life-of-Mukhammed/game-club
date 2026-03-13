@@ -14,7 +14,6 @@ import {
   ShieldCheck,
   TriangleAlert,
   CheckCircle2,
-  Info,
   Check
 } from 'lucide-react';
 import { KivoLogo } from '@/components/ui/logo';
@@ -107,7 +106,7 @@ export default function ForgotPasswordPage() {
 
   if (step === 'success') {
     return (
-      <div className="min-h-screen flex flex-col bg-[#050c0c] text-white items-center justify-center p-6 text-center gaming-gradient-bg">
+      <div className="min-h-screen flex flex-col bg-[#050c0c] text-white items-center justify-center p-6 text-center gaming-gradient-bg font-body">
         <div className="space-y-8 animate-in fade-in zoom-in duration-500 max-w-sm">
           <div className="mx-auto h-24 w-24 rounded-3xl bg-primary/10 border border-primary/20 flex items-center justify-center shadow-[0_0_50px_rgba(0,255,255,0.15)]">
             <CheckCircle2 className="h-12 w-12 text-primary" />
@@ -129,30 +128,30 @@ export default function ForgotPasswordPage() {
   if (step === 'otp') {
     return (
       <div className="min-h-screen flex flex-col bg-[#050c0c] text-white selection:bg-primary/30 font-body relative overflow-hidden gaming-gradient-bg">
-        {/* Header - Rasmga mos */}
-        <header className="flex items-center justify-between p-6 md:p-8 z-10 border-b border-white/5">
+        {/* Header */}
+        <header className="flex items-center justify-between p-6 md:p-10 z-10 border-b border-white/5">
           <div className="flex items-center gap-3">
             <ShieldCheck className="h-5 w-5 text-primary" />
-            <span className="text-xs font-bold tracking-widest text-white/90 uppercase">Tasdiqlash</span>
+            <span className="text-[10px] font-black tracking-[0.3em] text-white/90 uppercase">Tasdiqlash</span>
           </div>
-          <button onClick={() => setStep('phone')} className="h-10 w-10 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors border border-white/10">
+          <button onClick={() => setStep('phone')} className="h-11 w-11 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors border border-white/10">
             <X className="h-5 w-5 text-white/40" />
           </button>
         </header>
 
-        {/* Main Content - Rasmga mos */}
+        {/* Main Content */}
         <main className="flex-1 flex flex-col items-center justify-center p-6 z-10">
-          <div className="w-full max-w-[640px] text-center space-y-10 animate-in fade-in zoom-in-95 duration-500">
+          <div className="w-full max-w-[720px] text-center space-y-12 animate-in fade-in zoom-in-95 duration-500">
             
             <div className="space-y-4">
-              <h1 className="text-4xl md:text-5xl font-black tracking-tight leading-tight">
-                {isVerified ? "Kod muvaffaqiyatli kiritildi" : isError ? "Kod noto'g'ri kiritildi" : "Tasdiqlash kodi"}
+              <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-tight uppercase">
+                {isVerified ? "Kod muvaffaqiyatli" : isError ? "Kod noto'g'ri" : "Tasdiqlash kodi"}
               </h1>
-              <p className="text-primary text-xs font-bold tracking-widest uppercase max-w-[480px] mx-auto leading-relaxed">
+              <p className="text-primary text-[10px] md:text-xs font-black tracking-[0.25em] uppercase max-w-[520px] mx-auto leading-relaxed">
                 {isVerified 
                   ? "Shaxsingiz muvaffaqiyatli tasdiqlandi. Davom etishingiz mumkin." 
                   : isError
-                    ? "Kiritilgan kod xato yoki muddati o'tgan. Iltimos, qaytadan urinib ko'ring."
+                    ? "Kiritilgan kod xato yoki muddati o'tgan. Qaytadan urinib ko'ring."
                     : `${phoneNumber || '+998 90 123 45 67'} raqamiga yuborilgan 6 xonali kodni kiriting`
                 }
               </p>
@@ -160,8 +159,8 @@ export default function ForgotPasswordPage() {
 
             {/* OTP Underline Inputs Container */}
             <div className={cn(
-              "mx-auto flex justify-center gap-4 md:gap-6 p-8 rounded-3xl border w-fit transition-colors",
-              isVerified ? "border-primary/20 bg-primary/5" : "border-white/5"
+              "mx-auto flex justify-center gap-4 md:gap-8 p-10 rounded-3xl border w-fit transition-all duration-300",
+              isVerified ? "border-primary/20 bg-primary/5 shadow-[0_0_40px_rgba(0,255,255,0.05)]" : "border-white/5"
             )}>
               {otp.map((val, i) => (
                 <div key={i} className="relative">
@@ -175,80 +174,80 @@ export default function ForgotPasswordPage() {
                     onChange={(e) => handleOtpChange(i, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(i, e)}
                     className={cn(
-                      "w-10 h-16 md:w-14 md:h-20 flex items-center justify-center bg-transparent border-b-[3px] text-3xl font-black text-center focus:outline-none transition-all",
+                      "w-12 h-20 md:w-16 md:h-24 flex items-center justify-center bg-transparent border-b-[4px] text-4xl md:text-5xl font-black text-center focus:outline-none transition-all duration-200",
                       isError 
-                        ? "border-[#ef4444] text-[#ef4444]" 
+                        ? "border-[#ef4444] text-[#ef4444] drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]" 
                         : isVerified
-                          ? "border-primary text-primary"
+                          ? "border-primary text-primary drop-shadow-[0_0_12px_rgba(0,255,255,0.6)]"
                           : val 
-                            ? "border-primary text-primary" 
-                            : "border-white/20 text-white focus:border-primary/60"
+                            ? "border-primary text-primary drop-shadow-[0_0_8px_rgba(0,255,255,0.4)]" 
+                            : "border-white/20 text-white focus:border-primary/80"
                     )}
                   />
                 </div>
               ))}
             </div>
 
-            {/* Status Badge - To'g'ri bo'lganda chiqadi */}
+            {/* Status Badge */}
             {isVerified && (
-              <div className="mx-auto flex items-center justify-center gap-3 h-14 w-full max-w-[420px] rounded-2xl bg-primary/10 border border-primary/20 text-primary animate-in fade-in slide-in-from-top-2">
-                <Check className="h-5 w-5" />
-                <span className="text-[10px] font-black uppercase tracking-widest">Kod to'g'ri kiritildi</span>
+              <div className="mx-auto flex items-center justify-center gap-4 h-16 w-full max-w-[480px] rounded-2xl bg-primary/10 border border-primary/20 text-primary animate-in fade-in slide-in-from-top-4 duration-500">
+                <Check className="h-6 w-6" />
+                <span className="text-xs font-black uppercase tracking-[0.3em]">Kod to'g'ri kiritildi</span>
               </div>
             )}
 
-            {/* Error Message Box - Hato bo'lganda chiqadi */}
+            {/* Error Message Box */}
             {isError && (
-              <div className="mx-auto w-full max-w-[480px] p-6 rounded-3xl border border-[#ef4444]/20 bg-[#ef4444]/5 flex items-center gap-5 text-left animate-in slide-in-from-top-2">
-                <div className="h-12 w-12 rounded-xl border border-[#ef4444]/30 flex items-center justify-center shrink-0 bg-[#ef4444]/10">
-                   <TriangleAlert className="h-6 w-6 text-[#ef4444]" />
+              <div className="mx-auto w-full max-w-[540px] p-8 rounded-3xl border border-[#ef4444]/20 bg-[#ef4444]/5 flex items-center gap-6 text-left animate-in slide-in-from-top-4 duration-500">
+                <div className="h-14 w-14 rounded-2xl border border-[#ef4444]/30 flex items-center justify-center shrink-0 bg-[#ef4444]/10">
+                   <TriangleAlert className="h-7 w-7 text-[#ef4444]" />
                 </div>
-                <div className="space-y-1">
-                   <p className="text-sm text-[#ef4444] font-black leading-tight uppercase tracking-widest">
+                <div className="space-y-1.5">
+                   <p className="text-sm text-[#ef4444] font-black leading-tight uppercase tracking-[0.2em]">
                      Xatolik yuz berdi
                    </p>
-                   <p className="text-[11px] text-[#ef4444]/50 font-medium leading-relaxed">
+                   <p className="text-[11px] text-[#ef4444]/50 font-semibold leading-relaxed uppercase tracking-wider">
                      Kiritilgan kod xato. Iltimos, raqamlarni tekshirib qaytadan kiriting.
                    </p>
                 </div>
               </div>
             )}
 
-            {/* Timer Display - Hato bo'lganda yoki tasdiqlanganda yashiriladi */}
+            {/* Timer Display */}
             {!isError && !isVerified && (
-              <div className="flex items-center justify-center gap-6 py-4 animate-in fade-in slide-in-from-bottom-2">
-                <div className="flex flex-col items-center gap-3">
-                   <div className="h-16 w-16 md:h-20 md:w-20 flex items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-3xl font-black text-primary">
+              <div className="flex items-center justify-center gap-8 py-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <div className="flex flex-col items-center gap-4">
+                   <div className="h-20 w-20 md:h-24 md:w-24 flex items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-4xl font-black text-primary shadow-[0_0_20px_rgba(0,255,255,0.1)]">
                       {mins}
                    </div>
-                   <span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/40">Daqiqa</span>
+                   <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/30">Daqiqa</span>
                 </div>
-                <span className="text-3xl font-black text-white/10 mt-[-2rem]">:</span>
-                <div className="flex flex-col items-center gap-3">
-                   <div className="h-16 w-16 md:h-20 md:w-20 flex items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-3xl font-black text-primary">
+                <span className="text-4xl font-black text-white/5 mt-[-2.5rem]">:</span>
+                <div className="flex flex-col items-center gap-4">
+                   <div className="h-20 w-20 md:h-24 md:w-24 flex items-center justify-center rounded-2xl bg-primary/10 border border-primary/20 text-4xl font-black text-primary shadow-[0_0_20px_rgba(0,255,255,0.1)]">
                       {secs}
                    </div>
-                   <span className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/40">Soniya</span>
+                   <span className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/30">Soniya</span>
                 </div>
               </div>
             )}
 
-            {/* Actions - Rasmga mos neon tugma */}
-            <div className="space-y-8 flex flex-col items-center pt-8">
+            {/* Actions */}
+            <div className="space-y-10 flex flex-col items-center pt-10">
               <Button 
                 onClick={() => isVerified ? setStep('success') : handleVerify()}
                 className={cn(
-                  "h-20 w-full max-w-[420px] font-black text-black transition-all active:scale-[0.98] rounded-2xl text-base tracking-[0.3em] uppercase",
+                  "h-20 w-full max-w-[480px] font-black text-black transition-all active:scale-[0.98] rounded-2xl text-lg tracking-[0.4em] uppercase",
                   isVerified 
-                    ? "bg-primary shadow-[0_0_40px_rgba(0,255,255,0.8)] hover:bg-primary/90" 
-                    : "bg-primary/40 hover:bg-primary/50 text-black/60 shadow-none"
+                    ? "bg-primary shadow-[0_0_60px_rgba(0,255,255,0.8)] hover:bg-primary/90" 
+                    : "bg-primary/30 hover:bg-primary/40 text-black/40 shadow-none"
                 )}
               >
                 TASDIQLASH
               </Button>
 
-              <p className="text-[10px] text-muted-foreground/40 font-medium uppercase tracking-widest">
-                Agar kod kelmagan bo'lsa, <button className="text-primary hover:underline font-bold" onClick={() => {
+              <p className="text-[10px] text-muted-foreground/30 font-bold uppercase tracking-[0.3em]">
+                Agar kod kelmagan bo'lsa, <button className="text-primary hover:underline font-black" onClick={() => {
                   setTimer(119);
                   setIsError(false);
                   setIsVerified(false);
@@ -258,11 +257,13 @@ export default function ForgotPasswordPage() {
             </div>
 
             {/* Bottom Branding */}
-            <div className="flex items-center justify-center gap-2 pt-24 opacity-30">
-              <div className="h-px w-8 bg-primary/30" />
-              <ShieldCheck className="h-4 w-4 text-primary" />
-              <span className="text-[10px] font-black tracking-[0.4em] uppercase text-primary">SECURE ACCESS</span>
-              <div className="h-px w-8 bg-primary/30" />
+            <div className="flex items-center justify-center gap-4 pt-32 opacity-20">
+              <div className="h-px w-12 bg-primary/40" />
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-5 w-5 text-primary" />
+                <span className="text-[11px] font-black tracking-[0.6em] uppercase text-primary">SECURE ACCESS</span>
+              </div>
+              <div className="h-px w-12 bg-primary/40" />
             </div>
           </div>
         </main>
@@ -272,71 +273,71 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#081414] text-white selection:bg-primary/30 font-body gaming-gradient-bg">
-      <header className="flex items-center justify-between p-6 md:px-12">
+      <header className="flex items-center justify-between p-8 md:px-12">
         <KivoLogo />
-        <button className="h-10 w-10 flex items-center justify-center rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors">
-          <HelpCircle className="h-5 w-5 text-primary" />
+        <button className="h-12 w-12 flex items-center justify-center rounded-xl border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors">
+          <HelpCircle className="h-6 w-6 text-primary" />
         </button>
       </header>
 
-      <main className="flex-1 flex flex-col items-center justify-center p-6">
-        <div className="w-full max-w-[540px] space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+      <main className="flex-1 flex flex-col items-center justify-center p-8">
+        <div className="w-full max-w-[600px] space-y-10 animate-in fade-in slide-in-from-bottom-6 duration-700">
           
           <div className="flex justify-start">
-             <div className="relative h-14 w-14 flex items-center justify-center rounded-xl border border-primary/30 bg-primary/5 shadow-[0_0_15px_rgba(0,255,255,0.15)]">
-                <RotateCcw className="h-7 w-7 text-primary" />
-                <div className="absolute bottom-3 right-3 bg-[#081414] rounded-full p-0.5">
-                  <Lock className="h-3 w-3 text-primary" />
+             <div className="relative h-16 w-16 flex items-center justify-center rounded-2xl border border-primary/30 bg-primary/5 shadow-[0_0_20px_rgba(0,255,255,0.15)]">
+                <RotateCcw className="h-8 w-8 text-primary" />
+                <div className="absolute bottom-4 right-4 bg-[#081414] rounded-full p-1">
+                  <Lock className="h-4 w-4 text-primary" />
                 </div>
              </div>
           </div>
 
           <div className="space-y-4">
-            <h1 className="text-4xl md:text-5xl font-black tracking-tight leading-tight">
-              Parolni unutdingizmi?
+            <h1 className="text-4xl md:text-6xl font-black tracking-tight leading-tight uppercase">
+              Parolni tiklash
             </h1>
-            <p className="text-sm md:text-base text-muted-foreground/70 max-w-md leading-relaxed">
+            <p className="text-sm md:text-base text-muted-foreground/60 max-w-lg leading-relaxed font-medium">
               Xavotir olmang! Ro'yxatdan o'tgan telefon raqamingizni kiriting va biz sizga tiklash kodini yuboramiz.
             </p>
           </div>
 
-          <form className="space-y-8" onSubmit={handleSendCode}>
-            <div className="space-y-3">
-              <label className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground/60">
+          <form className="space-y-10" onSubmit={handleSendCode}>
+            <div className="space-y-4">
+              <label className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground/50">
                 Telefon raqami
               </label>
               <div className="relative group">
-                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground/40 group-focus-within:text-primary transition-colors" />
+                <Phone className="absolute left-5 top-1/2 -translate-y-1/2 h-6 w-6 text-muted-foreground/30 group-focus-within:text-primary transition-colors" />
                 <input 
                   type="tel" 
                   placeholder="+998 __ ___ __ __" 
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  className="h-14 w-full border border-white/10 bg-[#0d1a1a]/50 pl-12 pr-4 text-white focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/10 transition-all rounded-lg"
+                  className="h-16 w-full border border-white/5 bg-[#0d1a1a]/50 pl-14 pr-6 text-white text-lg font-bold focus:outline-none focus:border-primary/40 focus:ring-1 focus:ring-primary/5 transition-all rounded-xl"
                   required
                 />
               </div>
             </div>
 
-            <Button type="submit" className="h-14 w-full bg-primary font-black text-black hover:bg-primary/90 shadow-[0_4px_20px_rgba(0,255,255,0.2)] transition-all active:scale-[0.98] rounded-lg text-sm uppercase tracking-[0.1em] flex items-center justify-center gap-2">
-              KODNI YUBORISH <Play className="h-4 w-4 fill-current" />
+            <Button type="submit" className="h-16 w-full bg-primary font-black text-black hover:bg-primary/90 shadow-[0_8px_30px_rgba(0,255,255,0.3)] transition-all active:scale-[0.98] rounded-xl text-sm uppercase tracking-[0.2em] flex items-center justify-center gap-3">
+              KODNI YUBORISH <Play className="h-5 w-5 fill-current" />
             </Button>
           </form>
 
-          <div className="flex justify-center pt-2">
+          <div className="flex justify-center pt-4">
             <Link 
               href="/login" 
-              className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-primary hover:text-primary/80 transition-colors group"
+              className="flex items-center gap-3 text-[11px] font-black uppercase tracking-[0.2em] text-primary hover:text-primary/80 transition-colors group"
             >
-              <ArrowLeft className="h-3 w-3 group-hover:-translate-x-1 transition-transform" />
+              <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
               Kirish sahifasiga qaytish
             </Link>
           </div>
         </div>
       </main>
 
-      <footer className="p-10 text-center mt-auto">
-        <p className="text-[10px] font-medium uppercase tracking-[0.25em] text-muted-foreground/40">
+      <footer className="p-12 text-center mt-auto opacity-30">
+        <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground">
           © 2025 KIVO MANAGEMENT SYSTEM. SECURE ACCESS POINT.
         </p>
       </footer>
