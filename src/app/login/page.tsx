@@ -20,7 +20,7 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center p-4 md:p-8 gaming-gradient-bg">
       <div className="flex w-full max-w-5xl overflow-hidden rounded-xl border border-white/5 bg-[#0d1515] shadow-2xl md:flex-row h-[600px]">
         
-        {/* Chap tomon: Brending (Rasmga mos) */}
+        {/* Chap tomon: Brending */}
         <div className="relative hidden w-1/2 flex-col items-center justify-center bg-[#080c0c]/50 p-12 text-center md:flex border-r border-white/5">
           <div className="z-10 space-y-6">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-xl bg-primary/5 border border-primary/20 shadow-[0_0_20px_rgba(0,255,255,0.15)]">
@@ -38,7 +38,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* O'ng tomon: Login Formasi (Rasmga mos) */}
+        {/* O'ng tomon: Login Formasi */}
         <div className="flex w-full flex-col justify-center bg-[#111a1a] p-8 md:w-1/2 md:p-12 lg:p-16">
           <div className="max-w-md mx-auto w-full space-y-8">
             <div className="space-y-2">
@@ -65,7 +65,7 @@ export default function LoginPage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">Parol</label>
-                    <Link href="#" className="text-[10px] text-primary hover:underline font-bold uppercase tracking-tight">
+                    <Link href="/forgot-password" size="sm" className="text-[10px] text-primary hover:underline font-bold uppercase tracking-tight">
                       Parolni unutdingizmi?
                     </Link>
                   </div>
