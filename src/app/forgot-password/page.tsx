@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { 
   Phone, 
@@ -24,10 +25,13 @@ import {
 } from 'lucide-react';
 import { KivoLogo } from '@/components/ui/logo';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 type Step = 'phone' | 'otp' | 'reset' | 'success';
 
 export default function ForgotPasswordPage() {
+  const router = useRouter();
+  const { toast } = useToast();
   const [step, setStep] = useState<Step>('phone');
   const [phoneNumber, setPhoneNumber] = useState('');
   const [isError, setIsError] = useState(false);
@@ -128,6 +132,37 @@ export default function ForgotPasswordPage() {
         setIsVerified(false);
       }
     }
+  };
+
+  const handleUpdatePassword = () => {
+    if (password !== confirmPassword) {
+      toast({
+        variant: "destructive",
+        title: "Xatolik!",
+        description: "Parollar bir-biriga mos kelmadi.",
+      });
+      return;
+    }
+
+    if (password.length < 8) {
+      toast({
+        variant: "destructive",
+        title: "Xatolik!",
+        description: "Parol kamida 8 ta belgidan iborat bo'lishi kerak.",
+      });
+      return;
+    }
+
+    // Muvaffaqiyatli xabar ko'rsatish
+    toast({
+      title: "Muvaffaqiyatli!",
+      description: "Sizning parolingiz yangilandi. Kirish sahifasiga yo'naltirilmoqdasiz.",
+    });
+
+    // 1.5 soniyadan keyin login sahifasiga o'tish
+    setTimeout(() => {
+      router.push('/login');
+    }, 1500);
   };
 
   useEffect(() => {
@@ -233,7 +268,7 @@ export default function ForgotPasswordPage() {
 
             <div className="space-y-6 pt-4">
               <Button 
-                onClick={() => setStep('success')}
+                onClick={handleUpdatePassword}
                 className="w-full h-16 bg-primary text-black font-black uppercase tracking-[0.2em] rounded-2xl shadow-[0_0_30px_rgba(0,255,255,0.4)] hover:bg-primary/90 active:scale-[0.98] transition-all flex items-center justify-center gap-3"
               >
                 PAROLNI YANGILASH <RotateCw className="h-5 w-5" />
@@ -297,7 +332,7 @@ export default function ForgotPasswordPage() {
           <div className="w-full max-w-[800px] text-center space-y-12 animate-in fade-in zoom-in-95 duration-500">
             
             <div className="space-y-4">
-              <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-white">
+              <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-white uppercase">
                 Tasdiqlash kodi
               </h1>
               <p className="text-primary/80 text-xs md:text-sm font-medium">
@@ -333,63 +368,67 @@ export default function ForgotPasswordPage() {
 
             {!isError && !isVerified && (
               <div className="flex items-center justify-center gap-4">
-                <div className="space-y-2">
-                  <div className="h-14 w-14 md:h-16 md:w-16 flex items-center justify-center rounded-xl bg-[#0a1818] border border-primary/20 text-2xl font-bold text-primary shadow-[0_0_15px_rgba(0,255,255,0.1)]">
+                <div className="space-y-2 text-center">
+                  <div className="h-20 w-20 md:h-24 md:w-24 flex items-center justify-center rounded-2xl bg-primary/5 border border-primary/20 text-3xl font-black text-primary shadow-[0_0_30px_rgba(0,255,255,0.15)]">
                     {mins}
                   </div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Daqiqa</p>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-primary/40 mt-2">Daqiqa</p>
                 </div>
-                <span className="text-2xl font-bold text-primary mb-6">:</span>
-                <div className="space-y-2">
-                  <div className="h-14 w-14 md:h-16 md:w-16 flex items-center justify-center rounded-xl bg-[#0a1818] border border-primary/20 text-2xl font-bold text-primary shadow-[0_0_15px_rgba(0,255,255,0.1)]">
+                <span className="text-3xl font-black text-primary mb-8">:</span>
+                <div className="space-y-2 text-center">
+                  <div className="h-20 w-20 md:h-24 md:w-24 flex items-center justify-center rounded-2xl bg-primary/5 border border-primary/20 text-3xl font-black text-primary shadow-[0_0_30px_rgba(0,255,255,0.15)]">
                     {secs}
                   </div>
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/40">Soniya</p>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-primary/40 mt-2">Soniya</p>
                 </div>
               </div>
             )}
 
             {isError && (
-              <div className="mx-auto w-fit px-6 py-3 rounded-full border border-destructive/20 bg-destructive/5 flex items-center gap-3 animate-in slide-in-from-top-4">
-                <TriangleAlert className="h-4 w-4 text-destructive" />
-                <span className="text-xs font-bold text-destructive uppercase tracking-wider">Kod noto'g'ri kiritildi!</span>
+              <div className="mx-auto w-fit px-8 py-4 rounded-2xl border border-destructive/30 bg-destructive/5 flex flex-col items-center gap-2 animate-in slide-in-from-top-4">
+                <TriangleAlert className="h-8 w-8 text-destructive" />
+                <span className="text-xs font-black text-destructive uppercase tracking-widest">Kod noto'g'ri kiritildi!</span>
               </div>
             )}
 
             {isVerified && (
-              <div className="mx-auto w-fit px-6 py-3 rounded-full border border-primary/20 bg-primary/5 flex items-center gap-3 animate-in slide-in-from-top-4">
-                <CheckCircle2 className="h-4 w-4 text-primary" />
-                <span className="text-xs font-bold text-primary uppercase tracking-wider">Kod to'g'ri kiritildi</span>
+              <div className="mx-auto w-fit px-8 py-4 rounded-2xl border border-primary/30 bg-primary/5 flex flex-col items-center gap-2 animate-in slide-in-from-top-4">
+                <CheckCircle2 className="h-8 w-8 text-primary" />
+                <span className="text-xs font-black text-primary uppercase tracking-widest">Kod to'g'ri kiritildi</span>
               </div>
             )}
 
-            <div className="space-y-8 flex flex-col items-center">
+            <div className="space-y-10 flex flex-col items-center">
               <Button 
                 onClick={() => isVerified ? setStep('reset') : handleVerify()}
                 className={cn(
-                  "h-16 w-full max-w-[440px] font-black text-black rounded-2xl text-base tracking-widest uppercase transition-all",
+                  "h-16 w-full max-w-[440px] font-black text-black rounded-2xl text-base tracking-[0.2em] uppercase transition-all",
                   isVerified || (!isError && otp.join('').length === 6)
-                    ? "bg-primary shadow-[0_0_30px_rgba(0,255,255,0.5)] hover:bg-primary/90" 
+                    ? "bg-primary shadow-[0_0_50px_rgba(0,255,255,0.5)] hover:bg-primary/90" 
                     : "bg-primary/80 hover:bg-primary text-black shadow-none"
                 )}
               >
-                Tasdiqlash
+                TASDIQLASH
               </Button>
 
               <div className="space-y-4">
-                <button className="flex items-center gap-2 text-primary/60 hover:text-primary transition-colors text-xs font-bold uppercase tracking-widest mx-auto">
+                <button className="flex items-center gap-2 text-primary/40 hover:text-primary transition-colors text-[10px] font-black uppercase tracking-widest mx-auto">
                   <RefreshCw className="h-4 w-4" />
                   Kodni qayta yuborish
                 </button>
                 <p className="text-[10px] text-muted-foreground/30 font-medium max-w-xs mx-auto leading-relaxed text-center">
-                  Agar 2 daqiqa ichida kod kelmasa, "Kodni qayta yuborish" tugmasi faollashadi.
+                  Agar kod kelmasa, "Kodni qayta yuborish" tugmasini bosing.
                 </p>
               </div>
             </div>
           </div>
         </main>
         
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1/3 h-1 bg-gradient-to-r from-transparent via-primary/40 to-transparent blur-sm" />
+        <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-6 opacity-20">
+          <div className="h-px w-24 bg-gradient-to-r from-transparent to-primary" />
+          <span className="text-[9px] font-black tracking-[0.5em] text-primary uppercase">Secure Access Point</span>
+          <div className="h-px w-24 bg-gradient-to-l from-transparent to-primary" />
+        </div>
       </div>
     );
   }
