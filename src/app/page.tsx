@@ -26,16 +26,25 @@ import {
   ChevronRight,
   UserMinus,
   MessageSquare,
-  UserPlus
+  UserPlus,
+  Download,
+  Calendar as CalendarIcon,
+  RefreshCcw,
+  Wallet,
+  Clock,
+  Store,
+  BarChart,
+  FileText
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
 export default function DashboardPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState('Asosiy');
+  const [activeTab, setActiveTab] = useState('Analitika');
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
   useEffect(() => {
@@ -94,14 +103,11 @@ export default function DashboardPage() {
               className={cn(
                 "w-full flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all duration-200 group relative overflow-hidden",
                 activeTab === item.name 
-                  ? "bg-primary/20 text-primary border border-primary/30 shadow-[0_0_20px_rgba(0,255,255,0.1)]" 
+                  ? "bg-primary text-black shadow-[0_0_30px_rgba(0,255,255,0.4)]" 
                   : "text-[#667070] hover:text-white hover:bg-white/5"
               )}
             >
-              {activeTab === item.name && (
-                <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary shadow-[0_0_10px_rgba(0,255,255,0.8)]" />
-              )}
-              <item.icon className={cn("h-5 w-5", activeTab === item.name ? "text-primary" : "text-[#667070] group-hover:text-white")} />
+              <item.icon className={cn("h-5 w-5", activeTab === item.name ? "text-black" : "text-[#667070] group-hover:text-white")} />
               <span className="text-sm font-bold">{item.name}</span>
             </button>
           ))}
@@ -120,8 +126,8 @@ export default function DashboardPage() {
                 <AvatarFallback className="bg-primary/10 text-primary font-black">AD</AvatarFallback>
               </Avatar>
               <div className="flex flex-col min-w-0">
-                <span className="text-xs font-black text-white truncate">Admin User</span>
-                <span className="text-[10px] text-[#444f4f] font-bold uppercase truncate">Super Admin</span>
+                <span className="text-xs font-black text-white truncate">Administrator</span>
+                <span className="text-[10px] text-primary/60 font-bold uppercase truncate">Sessiya: 04:20:12</span>
               </div>
             </div>
             <button 
@@ -139,34 +145,156 @@ export default function DashboardPage() {
         {/* Topbar */}
         <header className="h-16 border-b border-white/5 flex items-center justify-between px-8 bg-[#051111]/80 backdrop-blur-md z-10">
           <div className="flex items-center gap-4 flex-1">
-            <div className="relative group max-w-md w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#444f4f] group-focus-within:text-primary transition-colors" />
-              <Input 
-                placeholder="Qidiruv..." 
-                className="w-full h-9 pl-9 bg-transparent border-none text-xs text-white placeholder:text-[#444f4f] focus:ring-0"
-              />
-            </div>
+            <h1 className="text-xl font-black uppercase tracking-tight">{activeTab}</h1>
+            <Badge className="bg-primary/10 text-primary border-primary/20 text-[9px] font-black uppercase px-2 py-0.5 flex items-center gap-1.5">
+              <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" /> LIVE MODE
+            </Badge>
           </div>
 
-          <div className="flex items-center gap-4">
-            <button className="h-9 w-9 flex items-center justify-center rounded-lg hover:bg-white/5 text-[#444f4f] hover:text-white transition-colors">
+          <div className="flex items-center gap-3">
+             <div className="relative group min-w-[240px]">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-primary group-focus-within:text-primary transition-colors" />
+              <Input 
+                placeholder="Qidirish..." 
+                className="w-full h-10 pl-9 bg-[#081414] border-white/5 text-xs text-white placeholder:text-[#444f4f] focus:ring-0 focus:border-primary/30"
+              />
+            </div>
+            <button className="h-10 w-10 flex items-center justify-center rounded-xl bg-[#081414] border border-white/5 text-[#444f4f] hover:text-primary transition-colors">
               <Bell className="h-4 w-4" />
             </button>
-            <button className="h-9 w-9 flex items-center justify-center rounded-lg hover:bg-white/5 text-[#444f4f] hover:text-white transition-colors">
-              <MessageSquare className="h-4 w-4" />
+            <button onClick={handleLogout} className="h-10 w-10 flex items-center justify-center rounded-xl bg-[#081414] border border-white/5 text-[#444f4f] hover:text-primary transition-colors">
+              <LogOut className="h-4 w-4" />
             </button>
-            
-            {activeTab === 'Xodimlar' && (
-              <Button className="bg-primary text-black font-black uppercase tracking-widest text-[10px] h-9 px-5 rounded-lg shadow-[0_0_20px_rgba(0,255,255,0.3)] hover:bg-primary/90 transition-all flex items-center gap-2">
-                <UserPlus className="h-3.5 w-3.5 stroke-[3px]" /> Yangi xodim qo'shish
-              </Button>
-            )}
           </div>
         </header>
 
         {/* Content Area */}
-        <div className="flex-1 overflow-auto p-12 relative">
+        <div className="flex-1 overflow-auto p-10 relative">
           
+          {activeTab === 'Analitika' && (
+            <div className="animate-in fade-in duration-500 space-y-8">
+              {/* Toolbar */}
+              <div className="flex items-center justify-between">
+                <div className="flex p-1 bg-[#081414] border border-white/5 rounded-xl">
+                  {['Kunlik', 'Haftalik', 'Oylik'].map((t) => (
+                    <button 
+                      key={t}
+                      className={cn(
+                        "px-6 py-2 rounded-lg text-xs font-black uppercase tracking-widest transition-all",
+                        t === 'Kunlik' ? "bg-primary text-black" : "text-[#444f4f] hover:text-white"
+                      )}
+                    >
+                      {t}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3 px-4 py-2.5 bg-[#081414] border border-white/5 rounded-xl text-xs font-bold text-white/80">
+                    <CalendarIcon className="h-4 w-4 text-primary" />
+                    12 Okt, 2023 - 19 Okt, 2023
+                  </div>
+                  <Button className="bg-primary text-black font-black uppercase tracking-widest text-[10px] h-10 px-6 rounded-xl shadow-[0_0_20px_rgba(0,255,255,0.3)] hover:bg-primary/90 transition-all flex items-center gap-2">
+                    <Download className="h-3.5 w-3.5 stroke-[3px]" /> Eksport
+                  </Button>
+                </div>
+              </div>
+
+              {/* Stat Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                {[
+                  { label: 'UMUMIY TUSHUM', value: '0.00 UZS', icon: Wallet, desc: 'Ma\'lumot yo\'q' },
+                  { label: 'YANGI MIJOZLAR', value: '0', icon: Users, desc: 'Ma\'lumot yo\'q' },
+                  { label: 'O\'RTACHA SESSIYA', value: '00:00:00', icon: Clock, desc: 'Ma\'lumot yo\'q' },
+                  { label: 'BAR SOTUVLARI', value: '0.00 UZS', icon: Store, desc: 'Ma\'lumot yo\'q' },
+                ].map((card, idx) => (
+                  <div key={idx} className="bg-[#081414]/50 border border-white/5 p-7 rounded-[24px] space-y-4 group hover:border-primary/20 transition-all">
+                    <div className="h-10 w-10 flex items-center justify-center rounded-xl bg-primary/5 border border-primary/10">
+                      <card.icon className="h-5 w-5 text-primary opacity-60" />
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-[10px] font-black text-[#444f4f] uppercase tracking-[0.2em]">{card.label}</p>
+                      <h4 className="text-2xl font-black text-white">{card.value}</h4>
+                    </div>
+                    <p className="text-[9px] font-bold text-[#223333] flex items-center gap-1.5">
+                      <span className="h-1 w-3 bg-[#223333] rounded-full" /> {card.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Main Visuals Grid */}
+              <div className="grid grid-cols-3 gap-6">
+                <div className="col-span-2 bg-[#081414]/50 border border-white/5 rounded-[32px] h-[440px] flex flex-col items-center justify-center text-center p-12 relative overflow-hidden">
+                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] border border-white/5 rounded-full border-dashed animate-spin-slow" />
+                  <div className="relative z-10 flex flex-col items-center gap-8">
+                     <div className="relative h-24 w-24 flex items-center justify-center rounded-full border border-white/10 bg-[#051111]">
+                        <BarChart className="h-10 w-10 text-primary opacity-30" />
+                        <div className="absolute -bottom-2 -right-2 h-10 w-10 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center shadow-[0_0_20px_rgba(0,255,255,0.2)]">
+                           <Search className="h-4 w-4 text-primary" />
+                        </div>
+                     </div>
+                     <div className="space-y-3">
+                        <h3 className="text-xl font-black text-white uppercase tracking-tight">Ma'lumotlar yetarli emas</h3>
+                        <p className="text-xs text-primary/40 font-medium max-w-sm mx-auto leading-relaxed">
+                          Hisobotlarni shakllantirish uchun tizimda yetarli ma'lumotlar mavjud emas. Iltimos, faoliyatni davom ettiring yoki ma'lumotlarni yangilang.
+                        </p>
+                     </div>
+                     <Button variant="outline" className="h-12 px-8 border-primary/20 bg-primary/5 text-primary font-black uppercase tracking-widest text-[10px] rounded-xl hover:bg-primary/10 transition-all flex items-center gap-2">
+                        <RefreshCcw className="h-4 w-4" /> Yangilash
+                     </Button>
+                  </div>
+                </div>
+
+                <div className="bg-[#081414]/50 border border-white/5 rounded-[32px] p-8 flex flex-col">
+                  <div className="flex items-center gap-2 mb-8">
+                    <BarChart3 className="h-4 w-4 text-primary" />
+                    <h3 className="text-xs font-black text-white uppercase tracking-widest">Eng faol zonalar</h3>
+                  </div>
+
+                  <div className="space-y-6 flex-1">
+                    {[
+                      { label: 'VIP Zona', value: '0%' },
+                      { label: 'General Hall', value: '0%' },
+                      { label: 'PS5 Lounge', value: '0%' },
+                    ].map((zone, idx) => (
+                      <div key={idx} className="space-y-2.5">
+                        <div className="flex justify-between text-[10px] font-black uppercase tracking-widest">
+                          <span className="text-[#444f4f]">{zone.label}</span>
+                          <span className="text-primary">{zone.value}</span>
+                        </div>
+                        <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden">
+                          <div className="h-full w-0 bg-primary shadow-[0_0_10px_#00ffff]" />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-auto flex flex-col items-center justify-center py-6 space-y-4 opacity-30">
+                     <div className="h-14 w-14 rounded-full border border-dashed border-white/20 flex items-center justify-center">
+                        <BarChart className="h-6 w-6" />
+                     </div>
+                     <span className="text-[8px] font-black uppercase tracking-widest">Statistika mavjud emas</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom List */}
+              <div className="bg-[#081414]/30 border border-white/5 rounded-[32px] p-8">
+                <div className="flex justify-between items-center mb-10">
+                  <h3 className="text-xs font-black text-white uppercase tracking-widest">Oxirgi tranzaksiyalar</h3>
+                  <button className="text-[9px] font-black text-primary uppercase tracking-widest hover:underline">Hammasini ko'rish</button>
+                </div>
+                <div className="flex flex-col items-center justify-center py-10 opacity-20 space-y-4">
+                  <div className="h-16 w-16 rounded-full bg-primary/5 border border-white/5 flex items-center justify-center">
+                    <FileText className="h-7 w-7" />
+                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-widest">Hozircha hech qanday tranzaksiya mavjud emas</span>
+                </div>
+              </div>
+            </div>
+          )}
+
           {activeTab === 'Xodimlar' && (
             <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 space-y-12">
               <div className="space-y-1.5">
@@ -398,13 +526,6 @@ export default function DashboardPage() {
                   <Plus className="h-5 w-5 stroke-[3px]" /> Yangi PC qo'shish
                 </Button>
               </div>
-            </div>
-          )}
-
-          {activeTab === 'Analitika' && (
-            <div className="h-full flex flex-col items-center justify-center text-center">
-              <h2 className="text-2xl font-black text-white uppercase">{activeTab} bo'limi</h2>
-              <p className="text-[#667070] mt-2 font-medium">Bu bo'lim ustida ish olib borilmoqda.</p>
             </div>
           )}
 
