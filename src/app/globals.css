@@ -23,7 +23,7 @@
     --border: 180 20% 15%;
     --input: 180 20% 12%;
     --ring: 180 100% 50%;
-    --radius: 0.5rem;
+    --radius: 0.75rem;
   }
 }
 
@@ -32,15 +32,15 @@
     @apply border-border;
   }
   body {
-    @apply bg-[#080c0c] text-foreground selection:bg-primary/30 selection:text-primary;
+    @apply bg-[#081414] text-foreground selection:bg-primary/30 selection:text-primary antialiased;
   }
 }
 
 .gaming-gradient-bg {
-  background: radial-gradient(circle at top left, hsla(180, 100%, 50%, 0.03), transparent),
-              linear-gradient(to bottom right, #080c0c, #0d1515);
+  background: radial-gradient(circle at center, hsla(180, 100%, 50%, 0.05), transparent),
+              linear-gradient(to bottom, #081414, #0a1818);
 }
 
 .input-focus-glow:focus-within {
-  box-shadow: 0 0 10px hsla(180, 100%, 50%, 0.1);
+  box-shadow: 0 0 20px hsla(180, 100%, 50%, 0.1);
 }

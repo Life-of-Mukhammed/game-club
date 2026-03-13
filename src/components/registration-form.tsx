@@ -4,8 +4,7 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { User, Phone, Lock, ArrowRight, Loader2 } from 'lucide-react';
-import Link from 'next/link';
+import { User, Phone, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -18,19 +17,18 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
-import { PasswordTool } from '@/components/password-tool';
 import { toast } from '@/hooks/use-toast';
 
 const registrationSchema = z.object({
-  username: z.string().min(3, 'Username must be at least 3 characters'),
-  phoneNumber: z.string().min(10, 'Invalid phone number format'),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
+  username: z.string().min(3, 'Ism kamida 3 ta belgidan iborat bo\'lishi kerak'),
+  phoneNumber: z.string().min(9, 'Telefon raqami noto\'g\'ri'),
+  password: z.string().min(8, 'Parol kamida 8 ta belgidan iborat bo\'lishi kerak'),
   confirmPassword: z.string(),
   terms: z.literal(true, {
-    errorMap: () => ({ message: 'You must accept the terms and conditions' }),
+    errorMap: () => ({ message: 'Shartlarga rozilik bildirishingiz kerak' }),
   }),
 }).refine((data) => data.password === data.confirmPassword, {
-  message: "Passwords don't match",
+  message: "Parollar mos kelmadi",
   path: ["confirmPassword"],
 });
 
@@ -38,6 +36,7 @@ type RegistrationValues = z.infer<typeof registrationSchema>;
 
 export function RegistrationForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const form = useForm<RegistrationValues>({
     resolver: zodResolver(registrationSchema),
@@ -50,158 +49,160 @@ export function RegistrationForm() {
     },
   });
 
-  const password = form.watch('password');
-
   async function onSubmit(values: RegistrationValues) {
     setIsSubmitting(true);
-    // Simulate API call
+    // Simulyatsiya
     await new Promise((resolve) => setTimeout(resolve, 1500));
-    console.log('Registered with:', values);
+    console.log('Registered:', values);
     setIsSubmitting(false);
     toast({
-      title: "Success",
-      description: "Account created successfully! Welcome to Kivo Gaming Hub.",
+      title: "Muvaffaqiyatli",
+      description: "Hisobingiz yaratildi! Xush kelibsiz.",
     });
   }
 
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        <FormField
-          control={form.control}
-          name="username"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Username</FormLabel>
-              <FormControl>
-                <div className="relative group">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                  <Input 
-                    placeholder="MasterChief117" 
-                    className="pl-10 input-focus-glow" 
-                    {...field} 
-                  />
-                </div>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <div className="grid gap-6">
+          {/* FOYDALANUVCHI ISMI */}
+          <FormField
+            control={form.control}
+            name="username"
+            render={({ field }) => (
+              <FormItem className="space-y-2">
+                <FormLabel className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground/80">
+                  Foydalanuvchi ismi
+                </FormLabel>
+                <FormControl>
+                  <div className="relative group">
+                    <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/40 group-focus-within:text-primary transition-colors" />
+                    <Input 
+                      placeholder="Ismingizni kiriting" 
+                      className="h-14 pl-12 border-white/5 bg-[#0d1a1a] text-white focus:border-primary/50 focus:ring-primary/10 rounded-lg transition-all" 
+                      {...field} 
+                    />
+                  </div>
+                </FormControl>
+                <FormMessage className="text-[10px] text-destructive/80" />
+              </FormItem>
+            )}
+          />
 
-        <FormField
-          control={form.control}
-          name="phoneNumber"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Phone Number</FormLabel>
-              <FormControl>
-                <div className="relative group">
-                  <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                  <Input 
-                    placeholder="+1 (555) 000-0000" 
-                    className="pl-10 input-focus-glow" 
-                    {...field} 
-                  />
-                </div>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+          {/* TELEFON RAQAMI */}
+          <FormField
+            control={form.control}
+            name="phoneNumber"
+            render={({ field }) => (
+              <FormItem className="space-y-2">
+                <FormLabel className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground/80">
+                  Telefon raqami
+                </FormLabel>
+                <FormControl>
+                  <div className="relative group">
+                    <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/40 group-focus-within:text-primary transition-colors" />
+                    <Input 
+                      placeholder="+998 -- --- -- --" 
+                      className="h-14 pl-12 border-white/5 bg-[#0d1a1a] text-white focus:border-primary/50 focus:ring-primary/10 rounded-lg transition-all" 
+                      {...field} 
+                    />
+                  </div>
+                </FormControl>
+                <FormMessage className="text-[10px] text-destructive/80" />
+              </FormItem>
+            )}
+          />
 
-        <FormField
-          control={form.control}
-          name="password"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Password</FormLabel>
-              <FormControl>
-                <div className="relative group">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                  <Input 
-                    type="password" 
-                    placeholder="••••••••" 
-                    className="pl-10 input-focus-glow" 
-                    {...field} 
-                  />
-                </div>
-              </FormControl>
-              <PasswordTool 
-                passwordValue={password} 
-                onSelectSuggestion={(suggestion) => form.setValue('password', suggestion, { shouldValidate: true })} 
-              />
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+          {/* PAROL */}
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem className="space-y-2">
+                <FormLabel className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground/80">
+                  Parol
+                </FormLabel>
+                <FormControl>
+                  <div className="relative group">
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/40 group-focus-within:text-primary transition-colors" />
+                    <Input 
+                      type={showPassword ? "text" : "password"}
+                      placeholder="********" 
+                      className="h-14 pl-12 pr-12 border-white/5 bg-[#0d1a1a] text-white focus:border-primary/50 focus:ring-primary/10 rounded-lg transition-all" 
+                      {...field} 
+                    />
+                    <button 
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground/40 hover:text-primary transition-colors"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </FormControl>
+                <FormMessage className="text-[10px] text-destructive/80" />
+              </FormItem>
+            )}
+          />
 
-        <FormField
-          control={form.control}
-          name="confirmPassword"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Confirm Password</FormLabel>
-              <FormControl>
-                <div className="relative group">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                  <Input 
-                    type="password" 
-                    placeholder="••••••••" 
-                    className="pl-10 input-focus-glow" 
-                    {...field} 
-                  />
-                </div>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+          {/* PAROLNI TASDIQLASH */}
+          <FormField
+            control={form.control}
+            name="confirmPassword"
+            render={({ field }) => (
+              <FormItem className="space-y-2">
+                <FormLabel className="text-[10px] font-bold uppercase tracking-[0.15em] text-muted-foreground/80">
+                  Parolni tasdiqlash
+                </FormLabel>
+                <FormControl>
+                  <div className="relative group">
+                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/40 group-focus-within:text-primary transition-colors" />
+                    <Input 
+                      type="password" 
+                      placeholder="********" 
+                      className="h-14 pl-12 border-white/5 bg-[#0d1a1a] text-white focus:border-primary/50 focus:ring-primary/10 rounded-lg transition-all" 
+                      {...field} 
+                    />
+                  </div>
+                </FormControl>
+                <FormMessage className="text-[10px] text-destructive/80" />
+              </FormItem>
+            )}
+          />
+        </div>
 
+        {/* TERMS */}
         <FormField
           control={form.control}
           name="terms"
           render={({ field }) => (
-            <FormItem className="flex flex-row items-start space-x-3 space-y-0 p-1">
+            <FormItem className="flex flex-row items-center space-x-3 space-y-0">
               <FormControl>
                 <Checkbox
                   checked={field.value}
                   onCheckedChange={field.onChange}
-                  className="data-[state=checked]:bg-secondary data-[state=checked]:border-secondary"
+                  className="h-5 w-5 border-white/10 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                 />
               </FormControl>
-              <div className="space-y-1 leading-none">
-                <FormLabel className="text-xs text-muted-foreground font-normal">
-                  I agree to the <Link href="#" className="text-secondary hover:underline">Terms of Service</Link> and <Link href="#" className="text-secondary hover:underline">Privacy Policy</Link>.
-                </FormLabel>
-                <FormMessage />
-              </div>
+              <FormLabel className="text-xs font-medium text-muted-foreground/60 leading-none">
+                Men <span className="text-primary hover:underline cursor-pointer">Foydalanish shartlariga</span> roziman
+              </FormLabel>
             </FormItem>
           )}
         />
 
-        <div className="pt-2">
-          <Button 
-            type="submit" 
-            className="w-full h-12 text-md font-bold transition-all duration-300 active:scale-95 group" 
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <>
-                Create Account
-                <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </>
-            )}
-          </Button>
-        </div>
-
-        <p className="text-center text-sm text-muted-foreground">
-          Already a member?{' '}
-          <Link href="/login" className="text-primary font-semibold hover:underline">
-            Log in here
-          </Link>
-        </p>
+        {/* SUBMIT BUTTON */}
+        <Button 
+          type="submit" 
+          className="w-full h-16 bg-primary text-black font-black text-sm uppercase tracking-[0.2em] hover:bg-primary/90 transition-all active:scale-[0.98] shadow-[0_8px_30px_rgba(0,255,255,0.25)] rounded-lg" 
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? (
+            <Loader2 className="h-5 w-5 animate-spin" />
+          ) : (
+            "Ro'yxatdan o'tish"
+          )}
+        </Button>
       </form>
     </Form>
   );
