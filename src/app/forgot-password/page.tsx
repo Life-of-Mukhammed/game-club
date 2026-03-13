@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { 
@@ -42,6 +42,27 @@ export default function ForgotPasswordPage() {
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   const CORRECT_CODE = '123456';
+
+  // Parol kuchini hisoblash
+  const passwordStrength = useMemo(() => {
+    let strength = 0;
+    if (password.length >= 8) strength++;
+    if (/[A-Z]/.test(password)) strength++;
+    if (/[0-9]/.test(password)) strength++;
+    if (/[^A-Za-z0-9]/.test(password)) strength++;
+    return strength;
+  }, [password]);
+
+  const strengthLabel = useMemo(() => {
+    switch (passwordStrength) {
+      case 0: return "JUDA KUCHSIZ";
+      case 1: return "KUCHSIZ";
+      case 2: return "O'RTACHA";
+      case 3: return "KUCHLI";
+      case 4: return "MUKAMMAL";
+      default: return "";
+    }
+  }, [passwordStrength]);
 
   useEffect(() => {
     if (step === 'otp' && timer > 0 && !isVerified && !isError) {
@@ -116,11 +137,9 @@ export default function ForgotPasswordPage() {
     }
   }, [otp]);
 
-  // Reset Password Screen (Step: reset)
   if (step === 'reset') {
     return (
       <div className="min-h-screen flex flex-col bg-[#051111] text-white font-body selection:bg-primary/30 relative">
-        {/* Header from image */}
         <header className="flex items-center justify-between p-6 md:px-12 w-full">
           <KivoLogo />
           <div className="flex items-center gap-4">
@@ -133,13 +152,12 @@ export default function ForgotPasswordPage() {
           </div>
         </header>
 
-        {/* Main Card Container */}
         <main className="flex-1 flex flex-col items-center justify-center p-6 -mt-10">
           <div className="w-full max-w-[540px] bg-[#0a1f1f]/80 border border-white/5 rounded-3xl p-10 space-y-8 animate-in fade-in zoom-in-95 duration-500 shadow-2xl backdrop-blur-sm">
             
             <div className="space-y-4">
               <div className="h-1 w-12 bg-primary/40 rounded-full" />
-              <h1 className="text-4xl font-black tracking-tight text-white uppercase">
+              <h1 className="text-4xl font-black tracking-tight text-white uppercase leading-tight">
                 Yangi parol o'rnatish
               </h1>
               <p className="text-primary/60 text-sm leading-relaxed font-medium">
@@ -148,7 +166,6 @@ export default function ForgotPasswordPage() {
             </div>
 
             <div className="space-y-6">
-              {/* Password Field */}
               <div className="space-y-3">
                 <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">
                   Yangi parol
@@ -170,7 +187,6 @@ export default function ForgotPasswordPage() {
                 </div>
               </div>
 
-              {/* Confirm Password Field */}
               <div className="space-y-3">
                 <label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">
                   Parolni tasdiqlash
@@ -192,16 +208,25 @@ export default function ForgotPasswordPage() {
                 </div>
               </div>
 
-              {/* Strength Indicators from image */}
               <div className="space-y-4 pt-2">
                 <div className="flex gap-2">
-                  <div className="h-1 flex-1 bg-primary rounded-full shadow-[0_0_10px_rgba(0,255,255,0.5)]" />
-                  <div className="h-1 flex-1 bg-primary rounded-full shadow-[0_0_10px_rgba(0,255,255,0.5)]" />
-                  <div className="h-1 flex-1 bg-primary rounded-full shadow-[0_0_10px_rgba(0,255,255,0.5)]" />
-                  <div className="h-1 flex-1 bg-white/10 rounded-full" />
+                  {[1, 2, 3, 4].map((level) => (
+                    <div 
+                      key={level}
+                      className={cn(
+                        "h-1 flex-1 rounded-full transition-all duration-300",
+                        passwordStrength >= level 
+                          ? "bg-primary shadow-[0_0_10px_rgba(0,255,255,0.6)]" 
+                          : "bg-white/10"
+                      )}
+                    />
+                  ))}
                 </div>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">
-                  PAROL KUCHI: O'RTACHA
+                <p className={cn(
+                  "text-[10px] font-black uppercase tracking-[0.2em] transition-colors duration-300",
+                  passwordStrength > 0 ? "text-primary" : "text-muted-foreground/40"
+                )}>
+                  PAROL KUCHI: {strengthLabel || "NOMA'LUM"}
                 </p>
               </div>
             </div>
@@ -256,7 +281,6 @@ export default function ForgotPasswordPage() {
   if (step === 'otp') {
     return (
       <div className="min-h-screen flex flex-col bg-[#050c0c] text-white selection:bg-primary/30 font-body relative overflow-hidden gaming-gradient-bg">
-        {/* Header */}
         <header className="flex items-center justify-between p-6 md:p-8 z-10">
           <div className="flex items-center gap-3">
             <div className="h-8 w-8 flex items-center justify-center rounded-lg border border-primary/20 bg-primary/5">
@@ -269,7 +293,6 @@ export default function ForgotPasswordPage() {
           </button>
         </header>
 
-        {/* Main Content */}
         <main className="flex-1 flex flex-col items-center justify-center px-6 -mt-20">
           <div className="w-full max-w-[800px] text-center space-y-12 animate-in fade-in zoom-in-95 duration-500">
             
@@ -282,7 +305,6 @@ export default function ForgotPasswordPage() {
               </p>
             </div>
 
-            {/* OTP Underline Inputs */}
             <div className="mx-auto flex justify-center gap-3 md:gap-5">
               {otp.map((val, i) => (
                 <input
@@ -309,7 +331,6 @@ export default function ForgotPasswordPage() {
               ))}
             </div>
 
-            {/* Timer Blocks - Hidden when Error */}
             {!isError && !isVerified && (
               <div className="flex items-center justify-center gap-4">
                 <div className="space-y-2">
@@ -328,7 +349,6 @@ export default function ForgotPasswordPage() {
               </div>
             )}
 
-            {/* Error Message */}
             {isError && (
               <div className="mx-auto w-fit px-6 py-3 rounded-full border border-destructive/20 bg-destructive/5 flex items-center gap-3 animate-in slide-in-from-top-4">
                 <TriangleAlert className="h-4 w-4 text-destructive" />
@@ -336,7 +356,6 @@ export default function ForgotPasswordPage() {
               </div>
             )}
 
-            {/* Success Badge */}
             {isVerified && (
               <div className="mx-auto w-fit px-6 py-3 rounded-full border border-primary/20 bg-primary/5 flex items-center gap-3 animate-in slide-in-from-top-4">
                 <CheckCircle2 className="h-4 w-4 text-primary" />
@@ -344,7 +363,6 @@ export default function ForgotPasswordPage() {
               </div>
             )}
 
-            {/* Actions */}
             <div className="space-y-8 flex flex-col items-center">
               <Button 
                 onClick={() => isVerified ? setStep('reset') : handleVerify()}
@@ -363,7 +381,7 @@ export default function ForgotPasswordPage() {
                   <RefreshCw className="h-4 w-4" />
                   Kodni qayta yuborish
                 </button>
-                <p className="text-[10px] text-muted-foreground/30 font-medium max-w-xs mx-auto leading-relaxed">
+                <p className="text-[10px] text-muted-foreground/30 font-medium max-w-xs mx-auto leading-relaxed text-center">
                   Agar 2 daqiqa ichida kod kelmasa, "Kodni qayta yuborish" tugmasi faollashadi.
                 </p>
               </div>
@@ -371,7 +389,6 @@ export default function ForgotPasswordPage() {
           </div>
         </main>
         
-        {/* Bottom Line */}
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-1/3 h-1 bg-gradient-to-r from-transparent via-primary/40 to-transparent blur-sm" />
       </div>
     );
