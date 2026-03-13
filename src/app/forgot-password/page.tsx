@@ -12,7 +12,6 @@ import {
   Play,
   X,
   ShieldCheck,
-  RefreshCcw,
   TriangleAlert,
   CheckCircle2,
   Info,
@@ -32,10 +31,8 @@ export default function ForgotPasswordPage() {
   const [timer, setTimer] = useState(119); // 01:59
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  // To'g'ri kod (test uchun)
   const CORRECT_CODE = '123456';
 
-  // Taymer mantiqi
   useEffect(() => {
     if (step === 'otp' && timer > 0 && !isVerified) {
       const interval = setInterval(() => {
@@ -108,7 +105,6 @@ export default function ForgotPasswordPage() {
     }
   }, [otp]);
 
-  // Muvaffaqiyatli yakuniy sahifa (Tasdiqlash tugmasi bosilgandan keyin)
   if (step === 'success') {
     return (
       <div className="min-h-screen flex flex-col bg-[#050c0c] text-white items-center justify-center p-6 text-center gaming-gradient-bg">
@@ -130,42 +126,41 @@ export default function ForgotPasswordPage() {
     );
   }
 
-  // OTP bosqichi (Rasmga 100% mos)
   if (step === 'otp') {
     return (
       <div className="min-h-screen flex flex-col bg-[#050c0c] text-white selection:bg-primary/30 font-body relative overflow-hidden gaming-gradient-bg">
-        {/* Header */}
-        <header className="flex items-center justify-between p-6 md:p-8 z-10">
+        {/* Header - Rasmga mos */}
+        <header className="flex items-center justify-between p-6 md:p-8 z-10 border-b border-white/5">
           <div className="flex items-center gap-3">
-            <div className="flex items-center justify-center h-6 w-6 rounded-md bg-primary/5 border border-primary/40">
-              <ShieldCheck className="h-4 w-4 text-primary" />
-            </div>
-            <span className="text-[10px] font-black tracking-widest text-white/90 uppercase">Tasdiqlash</span>
+            <ShieldCheck className="h-5 w-5 text-primary" />
+            <span className="text-xs font-bold tracking-widest text-white/90 uppercase">Tasdiqlash</span>
           </div>
-          <button onClick={() => setStep('phone')} className="h-10 w-10 flex items-center justify-center rounded-xl bg-white/5 hover:bg-white/10 transition-colors border border-white/5">
+          <button onClick={() => setStep('phone')} className="h-10 w-10 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 transition-colors border border-white/10">
             <X className="h-5 w-5 text-white/40" />
           </button>
         </header>
 
-        {/* Main Content */}
+        {/* Main Content - Rasmga mos */}
         <main className="flex-1 flex flex-col items-center justify-center p-6 z-10">
-          <div className="w-full max-w-[640px] text-center space-y-12 animate-in fade-in zoom-in-95 duration-500">
+          <div className="w-full max-w-[640px] text-center space-y-10 animate-in fade-in zoom-in-95 duration-500">
             
             <div className="space-y-4">
-              <h1 className="text-5xl md:text-6xl font-black tracking-tight leading-tight">
-                {isVerified ? "Kod muvaffaqiyatli kiritildi" : "Tasdiqlash kodi"}
+              <h1 className="text-4xl md:text-5xl font-black tracking-tight leading-tight">
+                {isVerified ? "Kod muvaffaqiyatli kiritildi" : isError ? "Kod noto'g'ri kiritildi" : "Tasdiqlash kodi"}
               </h1>
-              <p className="text-primary text-xs font-bold tracking-widest uppercase max-w-[420px] mx-auto leading-relaxed">
+              <p className="text-primary text-xs font-bold tracking-widest uppercase max-w-[480px] mx-auto leading-relaxed">
                 {isVerified 
                   ? "Shaxsingiz muvaffaqiyatli tasdiqlandi. Davom etishingiz mumkin." 
-                  : `${phoneNumber || '3456765432'} raqamiga yuborilgan 6 xonali kodni kiriting`
+                  : isError
+                    ? "Kiritilgan kod xato yoki muddati o'tgan. Iltimos, qaytadan urinib ko'ring."
+                    : `${phoneNumber || '+998 90 123 45 67'} raqamiga yuborilgan 6 xonali kodni kiriting`
                 }
               </p>
             </div>
 
             {/* OTP Underline Inputs Container */}
             <div className={cn(
-              "mx-auto flex justify-center gap-4 md:gap-6 p-10 rounded-[40px] border w-fit",
+              "mx-auto flex justify-center gap-4 md:gap-6 p-8 rounded-3xl border w-fit transition-colors",
               isVerified ? "border-primary/20 bg-primary/5" : "border-transparent"
             )}>
               {otp.map((val, i) => (
@@ -180,46 +175,46 @@ export default function ForgotPasswordPage() {
                     onChange={(e) => handleOtpChange(i, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(i, e)}
                     className={cn(
-                      "w-10 h-16 md:w-16 md:h-20 flex items-center justify-center bg-transparent border-b-[3px] text-4xl font-black text-center focus:outline-none transition-all",
+                      "w-10 h-16 md:w-14 md:h-20 flex items-center justify-center bg-transparent border-b-[3px] text-3xl font-black text-center focus:outline-none transition-all",
                       isError 
                         ? "border-[#ef4444] text-[#ef4444]" 
                         : isVerified
                           ? "border-primary text-primary"
                           : val 
                             ? "border-primary text-primary" 
-                            : "border-white/10 text-white focus:border-primary/40"
+                            : "border-white/20 text-white focus:border-primary/60"
                     )}
                   />
                 </div>
               ))}
             </div>
 
-            {/* Success Status Badge */}
+            {/* Status Badge - To'g'ri bo'lganda chiqadi */}
             {isVerified && (
-              <div className="mx-auto flex items-center justify-center gap-2 h-14 w-full max-w-[420px] rounded-2xl bg-primary/10 border border-primary/20 text-primary animate-in fade-in slide-in-from-top-2">
+              <div className="mx-auto flex items-center justify-center gap-3 h-14 w-full max-w-[420px] rounded-2xl bg-primary/10 border border-primary/20 text-primary animate-in fade-in slide-in-from-top-2">
                 <Check className="h-5 w-5" />
-                <span className="text-xs font-black uppercase tracking-widest">Kod to'g'ri kiritildi</span>
+                <span className="text-[10px] font-black uppercase tracking-widest">Kod to'g'ri kiritildi</span>
               </div>
             )}
 
-            {/* Error Message Box */}
+            {/* Error Message Box - Hato bo'lganda chiqadi */}
             {isError && (
               <div className="mx-auto w-full max-w-[480px] p-6 rounded-3xl border border-[#ef4444]/20 bg-[#ef4444]/5 flex items-center gap-5 text-left animate-in slide-in-from-top-2">
-                <div className="h-10 w-10 rounded-xl border border-[#ef4444]/30 flex items-center justify-center shrink-0 bg-[#ef4444]/10">
-                   <TriangleAlert className="h-5 w-5 text-[#ef4444]" />
+                <div className="h-12 w-12 rounded-xl border border-[#ef4444]/30 flex items-center justify-center shrink-0 bg-[#ef4444]/10">
+                   <TriangleAlert className="h-6 w-6 text-[#ef4444]" />
                 </div>
                 <div className="space-y-1">
                    <p className="text-sm text-[#ef4444] font-black leading-tight uppercase tracking-widest">
-                     Kod noto'g'ri
+                     Xatolik yuz berdi
                    </p>
                    <p className="text-[11px] text-[#ef4444]/50 font-medium leading-relaxed">
-                     Kiritilgan kod xato yoki muddati o'tgan. Iltimos, qaytadan urinib ko'ring.
+                     Kiritilgan kod xato. Iltimos, raqamlarni tekshirib qaytadan kiriting.
                    </p>
                 </div>
               </div>
             )}
 
-            {/* Timer Display - HATO BO'LGANDA YOKI TASDIQLANGANDA YASHIRILADI */}
+            {/* Timer Display - Hato bo'lganda yoki tasdiqlanganda yashiriladi */}
             {!isError && !isVerified && (
               <div className="flex items-center justify-center gap-6 py-4 animate-in fade-in slide-in-from-bottom-2">
                 <div className="flex flex-col items-center gap-3">
@@ -238,43 +233,36 @@ export default function ForgotPasswordPage() {
               </div>
             )}
 
-            {/* Actions */}
-            <div className="space-y-10 flex flex-col items-center pt-8">
+            {/* Actions - Rasmga mos neon tugma */}
+            <div className="space-y-8 flex flex-col items-center pt-8">
               <Button 
                 onClick={() => isVerified ? setStep('success') : handleVerify()}
                 className={cn(
-                  "h-20 w-full max-w-[420px] font-black text-black transition-all active:scale-[0.98] rounded-3xl text-sm tracking-[0.3em] uppercase",
+                  "h-20 w-full max-w-[420px] font-black text-black transition-all active:scale-[0.98] rounded-2xl text-base tracking-[0.3em] uppercase",
                   isVerified 
-                    ? "bg-primary shadow-[0_0_60px_rgba(0,255,255,0.6)] hover:bg-primary/90" 
+                    ? "bg-primary shadow-[0_0_40px_rgba(0,255,255,0.8)] hover:bg-primary/90" 
                     : "bg-primary/40 hover:bg-primary/50 text-black/60 shadow-none"
                 )}
               >
                 TASDIQLASH
               </Button>
 
-              <div className="flex flex-col items-center gap-6">
-                {!isVerified && (
-                  <button className="h-10 px-6 rounded-full bg-[#1c0808] border border-[#ef4444]/30 flex items-center gap-2 text-[#ef4444] text-[10px] font-black uppercase tracking-widest hover:bg-[#2a0c0c] transition-colors">
-                     <Info className="h-3.5 w-3.5" />
-                     Kod kelmadimi?
-                  </button>
-                )}
-                
-                <p className="text-[10px] text-muted-foreground/30 font-medium max-w-[320px] leading-relaxed">
-                  Agar kod kelmagan bo'lsa, <button className="text-primary hover:underline" onClick={() => {
-                    setTimer(119);
-                    setIsError(false);
-                    setIsVerified(false);
-                    setOtp(['', '', '', '', '', '']);
-                  }}>qayta yuborish</button>
-                </p>
-              </div>
+              <p className="text-[10px] text-muted-foreground/40 font-medium uppercase tracking-widest">
+                Agar kod kelmagan bo'lsa, <button className="text-primary hover:underline font-bold" onClick={() => {
+                  setTimer(119);
+                  setIsError(false);
+                  setIsVerified(false);
+                  setOtp(['', '', '', '', '', '']);
+                }}>qayta yuborish</button>
+              </p>
             </div>
 
             {/* Bottom Branding */}
-            <div className="flex items-center justify-center gap-2 pt-20 opacity-20">
+            <div className="flex items-center justify-center gap-2 pt-24 opacity-30">
+              <div className="h-px w-8 bg-primary/30" />
               <ShieldCheck className="h-4 w-4 text-primary" />
-              <span className="text-[10px] font-black tracking-[0.4em] uppercase">SECURE ACCESS</span>
+              <span className="text-[10px] font-black tracking-[0.4em] uppercase text-primary">SECURE ACCESS</span>
+              <div className="h-px w-8 bg-primary/30" />
             </div>
           </div>
         </main>
@@ -282,10 +270,8 @@ export default function ForgotPasswordPage() {
     );
   }
 
-  // Dastlabki telefon raqami kiritish bosqichi
   return (
     <div className="min-h-screen flex flex-col bg-[#081414] text-white selection:bg-primary/30 font-body gaming-gradient-bg">
-      {/* Header */}
       <header className="flex items-center justify-between p-6 md:px-12">
         <KivoLogo />
         <button className="h-10 w-10 flex items-center justify-center rounded-lg border border-primary/20 bg-primary/5 hover:bg-primary/10 transition-colors">
@@ -293,7 +279,6 @@ export default function ForgotPasswordPage() {
         </button>
       </header>
 
-      {/* Main Content */}
       <main className="flex-1 flex flex-col items-center justify-center p-6">
         <div className="w-full max-w-[540px] space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
           
