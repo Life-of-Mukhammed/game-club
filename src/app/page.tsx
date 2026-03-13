@@ -1,7 +1,8 @@
 
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { 
   Monitor, 
   Package, 
@@ -16,7 +17,8 @@ import {
   Plus,
   LogOut,
   Wifi,
-  Gamepad2
+  Gamepad2,
+  Loader2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,7 +26,24 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 
 export default function DashboardPage() {
-  const [activeTab, setActiveTab] = React.useState('Kompyuterlar');
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState('Kompyuterlar');
+  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+
+  useEffect(() => {
+    // Tizimga kirganlikni tekshirish
+    const isLoggedIn = localStorage.getItem('isLoggedIn');
+    if (!isLoggedIn) {
+      router.push('/login');
+    } else {
+      setIsCheckingAuth(false);
+    }
+  }, [router]);
+
+  const handleLogout = () => {
+    localStorage.removeItem('isLoggedIn');
+    router.push('/login');
+  };
 
   const menuItems = [
     { name: 'Asosiy', icon: LayoutDashboard },
@@ -34,6 +53,17 @@ export default function DashboardPage() {
     { name: 'Xodimlar', icon: Users },
     { name: 'Analitika', icon: BarChart3 },
   ];
+
+  if (isCheckingAuth) {
+    return (
+      <div className="h-screen w-full flex items-center justify-center bg-[#051111]">
+        <div className="flex flex-col items-center gap-4">
+          <Loader2 className="h-12 w-12 text-primary animate-spin" />
+          <span className="text-primary font-black uppercase tracking-[0.2em] text-xs">Yuklanmoqda...</span>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen bg-[#051111] text-[#a0a0a0] overflow-hidden font-body selection:bg-primary/30">
@@ -87,7 +117,10 @@ export default function DashboardPage() {
                 <span className="text-[10px] text-[#667070] truncate">Super Admin</span>
               </div>
             </div>
-            <button className="p-2 text-[#667070] hover:text-primary transition-colors">
+            <button 
+              onClick={handleLogout}
+              className="p-2 text-[#667070] hover:text-primary transition-colors"
+            >
               <LogOut className="h-4 w-4" />
             </button>
           </div>

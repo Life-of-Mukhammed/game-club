@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -46,6 +47,9 @@ export default function LoginPage() {
     const isUser = phoneNumber === DEMO_USER_PHONE && password === DEMO_USER_PASSWORD;
 
     if (isAdmin || isUser) {
+      // Sessiyani saqlash
+      localStorage.setItem('isLoggedIn', 'true');
+      
       toast({
         title: "Muvaffaqiyatli!",
         description: `Kivo Hub ${isAdmin ? 'admin' : 'foydalanuvchi'} paneliga xush kelibsiz.`,
@@ -115,7 +119,7 @@ export default function LoginPage() {
                       type="tel" 
                       placeholder="+998 90 123 45 67" 
                       value={phoneNumber}
-                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      onChange={(e) => setPhoneNumber(setPhoneNumberValue(e.target.value))}
                       className="h-14 border-white/5 bg-[#080c0c] pl-12 text-white font-bold focus:border-primary/50 focus:ring-primary/10 transition-all rounded-xl"
                       required
                     />
@@ -191,4 +195,9 @@ export default function LoginPage() {
       </div>
     </div>
   );
+}
+
+// Yordamchi funksiya telefon raqamini formatlash uchun (agar kerak bo'lsa)
+function setPhoneNumberValue(value: string) {
+  return value;
 }
