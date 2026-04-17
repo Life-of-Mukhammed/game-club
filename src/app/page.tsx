@@ -39,7 +39,8 @@ import {
   MapPin,
   Info,
   AlertTriangle,
-  Trash2
+  Trash2,
+  Key
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -63,12 +64,12 @@ export default function DashboardPage() {
   // Xizmatlar state
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
   const [services, setServices] = useState<any[]>([
-    { id: 1, name: 'PS5 Pro', spotNumber: '10' },
-    { id: 2, name: 'PS5 Standard', spotNumber: '10' },
+    { id: 1, name: 'PS5 PRO', spotNumber: '10' },
+    { id: 2, name: 'PS5 STANDARD', spotNumber: '10' },
     { id: 3, name: 'PC VIP', spotNumber: '05' }
   ]);
-  const [newService, setNewService] = useState<{ names: string[], spotNumber: string }>({ 
-    names: [''], 
+  const [newService, setNewService] = useState({ 
+    name: '', 
     spotNumber: '' 
   });
 
@@ -97,45 +98,20 @@ export default function DashboardPage() {
     router.push('/login');
   };
 
-  const addServiceNameField = () => {
-    setNewService({ ...newService, names: [...newService.names, ''] });
-  };
-
-  const removeServiceNameField = (index: number) => {
-    if (newService.names.length > 1) {
-      const newNames = [...newService.names];
-      newNames.splice(index, 1);
-      setNewService({ ...newService, names: newNames });
-    }
-  };
-
-  const updateServiceName = (index: number, value: string) => {
-    const newNames = [...newService.names];
-    newNames[index] = value;
-    setNewService({ ...newService, names: newNames });
-  };
-
   const handleAddService = () => {
-    // Barcha inputlardagi matnlarni yig'ish va vergul orqali ajratish
-    const allNamesRaw = newService.names.join(',');
-    const individualNames = allNamesRaw
-      .split(',')
-      .map(n => n.trim())
-      .filter(n => n !== '');
-
-    if (individualNames.length > 0 && newService.spotNumber) {
-      const newItems = individualNames.map((name, index) => ({
-        id: Date.now() + index,
-        name: name,
+    if (newService.name && newService.spotNumber) {
+      const newItem = {
+        id: Date.now(),
+        name: newService.name.toUpperCase(),
         spotNumber: newService.spotNumber
-      }));
+      };
       
-      setServices([...services, ...newItems]);
-      setNewService({ names: [''], spotNumber: '' });
+      setServices([...services, newItem]);
+      setNewService({ name: '', spotNumber: '' });
       setIsServiceModalOpen(false);
       toast({
         title: "Muvaffaqiyatli!",
-        description: `${individualNames.length} ta xizmat qo'shildi.`,
+        description: "Xizmat qo'shildi.",
       });
     }
   };
@@ -162,14 +138,12 @@ export default function DashboardPage() {
     setNewTariff({ ...newTariff, selectedServices: current });
   };
 
-  // Tanlangan xizmatlarga biriktirilgan raqamlarni aniqlash
   const getSelectedSpotNumbers = () => {
     const selected = services.filter(s => newTariff.selectedServices.includes(s.id));
     const spots = selected.map(s => s.spotNumber);
     return Array.from(new Set(spots));
   };
 
-  // Joyda bir nechta xizmat borligini aniqlash mantiqi
   const spotsWithMultipleServices = useMemo(() => {
     const activeSpots = getSelectedSpotNumbers();
     return activeSpots.map(spot => {
@@ -346,12 +320,12 @@ export default function DashboardPage() {
               <div className="flex flex-col md:flex-row justify-between items-start gap-4">
                 <div className="space-y-1.5">
                   <h2 className="text-2xl md:text-4xl font-black text-white uppercase tracking-tight">Xizmatlar</h2>
-                  <p className="text-xs md:text-sm text-[#444f4f] font-medium">Barcha xizmatlar va ularning joylashuvi (xona raqamlari)</p>
+                  <p className="text-xs md:text-sm text-[#444f4f] font-medium">Barcha xonalarda mavjud xizmatlar ro'yxati</p>
                 </div>
                 
                 <Dialog open={isServiceModalOpen} onOpenChange={setIsServiceModalOpen}>
                   <DialogTrigger asChild>
-                    <Button onClick={() => setNewService({ names: [''], spotNumber: '' })} className="w-full md:w-auto bg-primary text-black font-black uppercase tracking-widest text-[10px] h-10 px-6 rounded-lg shadow-[0_0_20px_rgba(0,255,255,0.2)] hover:bg-primary/90 transition-all flex items-center justify-center gap-2">
+                    <Button onClick={() => setNewService({ name: '', spotNumber: '' })} className="w-full md:w-auto bg-primary text-black font-black uppercase tracking-widest text-[10px] h-10 px-6 rounded-lg shadow-[0_0_20px_rgba(0,255,255,0.2)] hover:bg-primary/90 transition-all flex items-center justify-center gap-2">
                       <Plus className="h-3.5 w-3.5 stroke-[3px]" /> Yangi xizmat
                     </Button>
                   </DialogTrigger>
@@ -360,41 +334,16 @@ export default function DashboardPage() {
                       <DialogTitle className="text-lg font-black uppercase tracking-widest text-primary">Yangi xizmat qo'shish</DialogTitle>
                     </DialogHeader>
                     <div className="space-y-5 py-4">
-                      <div className="space-y-3">
-                        <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Xizmat nomi (Vergul orqali bir nechtasini yozing)</Label>
-                        <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1">
-                          {newService.names.map((name, index) => (
-                            <div key={index} className="flex gap-2 animate-in fade-in slide-in-from-top-1 duration-200">
-                              <div className="relative group flex-1">
-                                <Wrench className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/40 group-focus-within:text-primary transition-colors" />
-                                <Input 
-                                  value={name}
-                                  onChange={(e) => updateServiceName(index, e.target.value)}
-                                  placeholder="Masalan: PS4, Biliard, Tenis" 
-                                  className="bg-[#051111] border-white/5 pl-10 focus:border-primary/30 h-10 text-xs"
-                                />
-                              </div>
-                              {index === newService.names.length - 1 ? (
-                                <Button 
-                                  type="button" 
-                                  onClick={addServiceNameField}
-                                  variant="outline" 
-                                  className="shrink-0 h-10 w-10 border-primary/20 bg-primary/5 text-primary hover:bg-primary/10 p-0"
-                                >
-                                  <Plus className="h-4 w-4" />
-                                </Button>
-                              ) : (
-                                <Button 
-                                  type="button" 
-                                  onClick={() => removeServiceNameField(index)}
-                                  variant="outline" 
-                                  className="shrink-0 h-10 w-10 border-destructive/20 bg-destructive/5 text-destructive hover:bg-destructive/10 p-0"
-                                >
-                                  <Trash2 className="h-4 w-4" />
-                                </Button>
-                              )}
-                            </div>
-                          ))}
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Xizmatlar nomi (Vergul bilan ajrating)</Label>
+                        <div className="relative group">
+                          <Wrench className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/40 group-focus-within:text-primary transition-colors" />
+                          <Input 
+                            value={newService.name}
+                            onChange={(e) => setNewService({...newService, name: e.target.value})}
+                            placeholder="Masalan: PS4, Biliard, Tenis" 
+                            className="bg-[#051111] border-white/5 pl-10 focus:border-primary/30 h-12 text-xs"
+                          />
                         </div>
                       </div>
                       <div className="space-y-2">
@@ -405,7 +354,7 @@ export default function DashboardPage() {
                             value={newService.spotNumber}
                             onChange={(e) => setNewService({...newService, spotNumber: e.target.value})}
                             placeholder="Masalan: 1" 
-                            className="bg-[#051111] border-white/5 pl-10 focus:border-primary/30 h-10 text-xs"
+                            className="bg-[#051111] border-white/5 pl-10 focus:border-primary/30 h-12 text-xs"
                           />
                         </div>
                       </div>
@@ -436,16 +385,29 @@ export default function DashboardPage() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {services.map((service) => (
-                    <div key={service.id} className="bg-[#081414]/50 border border-white/5 p-6 rounded-[24px] space-y-4 group hover:border-primary/30 transition-all">
-                      <div className="flex items-center justify-between">
-                        <div className="h-12 w-12 rounded-xl bg-primary/5 border border-primary/10 flex items-center justify-center">
-                          <Wrench className="h-6 w-6 text-primary" />
+                    <div key={service.id} className="bg-[#0a1a1a]/80 border border-white/5 p-8 rounded-[28px] space-y-5 group hover:border-primary/40 transition-all shadow-xl relative overflow-hidden">
+                      <div className="absolute -top-10 -right-10 h-32 w-32 bg-primary/5 rounded-full blur-3xl group-hover:bg-primary/10 transition-colors" />
+                      
+                      <div className="flex items-center justify-between relative z-10">
+                        <div className="h-14 w-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center shadow-[0_0_20px_rgba(0,255,255,0.1)]">
+                          <Key className="h-7 w-7 text-primary" />
                         </div>
-                        <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black">HONA: {service.spotNumber}</Badge>
+                        <div className="px-4 py-1.5 bg-primary/10 border border-primary/20 rounded-full">
+                           <span className="text-[10px] font-black text-primary uppercase tracking-widest">HONA: {service.spotNumber}</span>
+                        </div>
                       </div>
-                      <h4 className="text-xl font-black text-white uppercase">{service.name}</h4>
-                      <div className="pt-2 border-t border-white/5">
-                        <span className="text-[10px] font-black text-primary/40 uppercase tracking-widest">STATUS: FAOL</span>
+                      
+                      <div className="space-y-2 relative z-10">
+                        <h4 className="text-2xl font-black text-white uppercase tracking-tight leading-tight">{service.name}</h4>
+                        <div className="flex items-center gap-2">
+                           <div className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_#00ffff]" />
+                           <span className="text-[9px] font-black text-primary uppercase tracking-[0.2em]">STATUS: FAOL</span>
+                        </div>
+                      </div>
+
+                      <div className="pt-4 border-t border-white/5 flex justify-between items-center opacity-40 group-hover:opacity-100 transition-opacity">
+                        <span className="text-[8px] font-bold uppercase tracking-widest">Management System</span>
+                        <ChevronRight className="h-4 w-4 text-primary" />
                       </div>
                     </div>
                   ))}
@@ -463,140 +425,141 @@ export default function DashboardPage() {
                   <span className="text-primary">Tariflar</span>
                 </div>
                 
-                <Dialog open={isTariffModalOpen} onOpenChange={setIsTariffModalOpen}>
-                  <DialogTrigger asChild>
-                    <Button onClick={() => setTariffStep(1)} className="w-full md:w-auto bg-primary text-black font-black uppercase tracking-widest text-[10px] h-10 px-6 rounded-lg shadow-[0_0_20px_rgba(0,255,255,0.2)] hover:bg-primary/90 transition-all flex items-center justify-center gap-2">
-                      <Plus className="h-3.5 w-3.5 stroke-[3px]" /> Yangi tarif
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="bg-[#081414] border-white/5 text-white max-w-[550px]">
-                    <DialogHeader>
-                      <DialogTitle className="text-lg font-black uppercase tracking-widest text-primary">
-                        {tariffStep === 1 ? "Yangi tarif yaratish" : "Zonani tanlash"}
-                      </DialogTitle>
-                    </DialogHeader>
+                <div className="flex gap-3 w-full md:w-auto">
+                  <Dialog open={isTariffModalOpen} onOpenChange={setIsTariffModalOpen}>
+                    <DialogTrigger asChild>
+                      <Button onClick={() => setTariffStep(1)} className="flex-1 md:flex-none bg-primary text-black font-black uppercase tracking-widest text-[10px] h-10 px-6 rounded-lg shadow-[0_0_20px_rgba(0,255,255,0.2)] hover:bg-primary/90 transition-all flex items-center justify-center gap-2">
+                        <Plus className="h-3.5 w-3.5 stroke-[3px]" /> Yangi tarif
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="bg-[#081414] border-white/5 text-white max-w-[550px]">
+                      <DialogHeader>
+                        <DialogTitle className="text-lg font-black uppercase tracking-widest text-primary">
+                          {tariffStep === 1 ? "Yangi tarif yaratish" : "Zonani tanlash"}
+                        </DialogTitle>
+                      </DialogHeader>
 
-                    {tariffStep === 1 ? (
-                      <div className="space-y-6 py-4">
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="space-y-2">
-                            <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Tarif nomi</Label>
-                            <Input 
-                              value={newTariff.name}
-                              onChange={(e) => setNewTariff({...newTariff, name: e.target.value})}
-                              placeholder="VIP Soatlik" 
-                              className="bg-[#051111] border-white/5 focus:border-primary/30"
-                            />
-                          </div>
-                          <div className="space-y-2">
-                            <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Narxi (UZS)</Label>
-                            <Input 
-                              type="number"
-                              value={newTariff.price}
-                              onChange={(e) => setNewTariff({...newTariff, price: e.target.value})}
-                              placeholder="15000" 
-                              className="bg-[#051111] border-white/5 focus:border-primary/30"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="space-y-3">
-                          <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Xizmatlarni tanlang</Label>
-                          <div className="grid grid-cols-1 gap-2 max-h-[220px] overflow-y-auto pr-1">
-                            {services.length === 0 ? (
-                              <p className="text-[10px] text-primary/40 font-bold uppercase py-2">Hali xizmatlar qo'shilmagan</p>
-                            ) : (
-                              services.map((s) => (
-                                <div key={s.id} className="flex items-center space-x-3 p-3 rounded-xl bg-[#051111] border border-white/5 hover:border-primary/20 transition-all">
-                                  <Checkbox 
-                                    id={`s-${s.id}`} 
-                                    checked={newTariff.selectedServices.includes(s.id)}
-                                    onCheckedChange={() => toggleServiceInTariff(s.id)}
-                                    className="border-primary/20 data-[state=checked]:bg-primary"
-                                  />
-                                  <label htmlFor={`s-${s.id}`} className="flex-1 flex items-center justify-between cursor-pointer">
-                                    <span className="text-xs font-bold text-white/90">{s.name}</span>
-                                    <Badge className="bg-primary/10 text-primary text-[9px] font-black uppercase">HONA: {s.spotNumber}</Badge>
-                                  </label>
-                                </div>
-                              ))
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Xona ma'lumotlari haqida ogohlantirish */}
-                        {spotsWithMultipleServices.length > 0 && (
-                          <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
-                            <p className="text-[9px] font-black text-primary uppercase tracking-widest">Diqqat! Tanlangan honalarda bir nechta xizmatlar bor:</p>
+                      {tariffStep === 1 ? (
+                        <div className="space-y-6 py-4">
+                          <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                              {spotsWithMultipleServices.map((item, i) => (
-                                <div key={i} className="p-3 bg-primary/5 border border-primary/20 rounded-xl flex items-start gap-3">
-                                  <AlertTriangle className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                                  <div className="space-y-1">
-                                    <p className="text-[10px] text-white font-bold uppercase">HONA {item.spot}:</p>
-                                    <p className="text-[9px] text-primary/70 font-medium leading-tight">
-                                      Bu honada: {item.services.map(s => s.name).join(', ')} xizmatlari mavjud. 
-                                      Tarif ushbu honadagi barcha xizmatlar uchun amal qiladi.
-                                    </p>
+                              <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Tarif nomi</Label>
+                              <Input 
+                                value={newTariff.name}
+                                onChange={(e) => setNewTariff({...newTariff, name: e.target.value})}
+                                placeholder="VIP Soatlik" 
+                                className="bg-[#051111] border-white/5 focus:border-primary/30"
+                              />
+                            </div>
+                            <div className="space-y-2">
+                              <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Narxi (UZS)</Label>
+                              <Input 
+                                type="number"
+                                value={newTariff.price}
+                                onChange={(e) => setNewTariff({...newTariff, price: e.target.value})}
+                                placeholder="15000" 
+                                className="bg-[#051111] border-white/5 focus:border-primary/30"
+                              />
+                            </div>
+                          </div>
+
+                          <div className="space-y-3">
+                            <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Xizmatlarni tanlang</Label>
+                            <div className="grid grid-cols-1 gap-2 max-h-[220px] overflow-y-auto pr-1">
+                              {services.length === 0 ? (
+                                <p className="text-[10px] text-primary/40 font-bold uppercase py-2">Hali xizmatlar qo'shilmagan</p>
+                              ) : (
+                                services.map((s) => (
+                                  <div key={s.id} className="flex items-center space-x-3 p-3 rounded-xl bg-[#051111] border border-white/5 hover:border-primary/20 transition-all">
+                                    <Checkbox 
+                                      id={`s-${s.id}`} 
+                                      checked={newTariff.selectedServices.includes(s.id)}
+                                      onCheckedChange={() => toggleServiceInTariff(s.id)}
+                                      className="border-primary/20 data-[state=checked]:bg-primary"
+                                    />
+                                    <label htmlFor={`s-${s.id}`} className="flex-1 flex items-center justify-between cursor-pointer">
+                                      <span className="text-xs font-bold text-white/90">{s.name}</span>
+                                      <Badge className="bg-primary/10 text-primary text-[9px] font-black uppercase">HONA: {s.spotNumber}</Badge>
+                                    </label>
                                   </div>
+                                ))
+                              )}
+                            </div>
+                          </div>
+
+                          {spotsWithMultipleServices.length > 0 && (
+                            <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
+                              <p className="text-[9px] font-black text-primary uppercase tracking-widest">Diqqat! Tanlangan honalarda bir nechta xizmatlar bor:</p>
+                              <div className="space-y-2">
+                                {spotsWithMultipleServices.map((item, i) => (
+                                  <div key={i} className="p-3 bg-primary/5 border border-primary/20 rounded-xl flex items-start gap-3">
+                                    <AlertTriangle className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                                    <div className="space-y-1">
+                                      <p className="text-[10px] text-white font-bold uppercase">HONA {item.spot}:</p>
+                                      <p className="text-[9px] text-primary/70 font-medium leading-tight">
+                                        Bu honada: {item.services.map(s => s.name).join(', ')} xizmatlari mavjud. 
+                                        Tarif ushbu honadagi barcha xizmatlar uchun amal qiladi.
+                                      </p>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="space-y-6 py-4">
+                          <div className="space-y-2">
+                            <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Qaysi zal?</Label>
+                            <select 
+                              value={newTariff.zone}
+                              onChange={(e) => setNewTariff({...newTariff, zone: e.target.value})}
+                              className="w-full h-12 bg-[#051111] border border-white/5 rounded-xl px-4 text-sm focus:border-primary/30 outline-none text-white font-bold"
+                            >
+                              <option value="">Zonani tanlang...</option>
+                              <option value="VIP">VIP Hall</option>
+                              <option value="General">General Hall</option>
+                              <option value="Lounge">PS5 Lounge</option>
+                            </select>
+                          </div>
+
+                          <div className="space-y-4">
+                            <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Birlashtirilgan hona raqamlari</Label>
+                            <div className="flex flex-wrap gap-2">
+                              {getSelectedSpotNumbers().map((spot, i) => (
+                                <div key={i} className="px-4 py-2 bg-primary/10 border border-primary/30 rounded-lg flex items-center gap-2 shadow-[0_0_15px_rgba(0,255,255,0.1)]">
+                                  <MapPin className="h-3.5 w-3.5 text-primary" />
+                                  <span className="text-[11px] font-black text-white">HONA {spot}</span>
                                 </div>
                               ))}
                             </div>
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="space-y-6 py-4">
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Qaysi zal?</Label>
-                          <select 
-                            value={newTariff.zone}
-                            onChange={(e) => setNewTariff({...newTariff, zone: e.target.value})}
-                            className="w-full h-12 bg-[#051111] border border-white/5 rounded-xl px-4 text-sm focus:border-primary/30 outline-none text-white font-bold"
-                          >
-                            <option value="">Zonani tanlang...</option>
-                            <option value="VIP">VIP Hall</option>
-                            <option value="General">General Hall</option>
-                            <option value="Lounge">PS5 Lounge</option>
-                          </select>
-                        </div>
-
-                        <div className="space-y-4">
-                          <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Birlashtirilgan hona raqamlari</Label>
-                          <div className="flex flex-wrap gap-2">
-                            {getSelectedSpotNumbers().map((spot, i) => (
-                              <div key={i} className="px-4 py-2 bg-primary/10 border border-primary/30 rounded-lg flex items-center gap-2 shadow-[0_0_15px_rgba(0,255,255,0.1)]">
-                                <MapPin className="h-3.5 w-3.5 text-primary" />
-                                <span className="text-[11px] font-black text-white">HONA {spot}</span>
-                              </div>
-                            ))}
-                          </div>
-                          <div className="p-4 bg-primary/5 rounded-xl border border-primary/10 flex items-start gap-3">
-                            <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                            <p className="text-[10px] text-primary/70 font-medium leading-relaxed uppercase tracking-wider">
-                              Ushbu tarif tanlangan honalarda avtomatik faollashadi. Agar honada bir nechta xizmat bo'lsa, tarif ularning har biri uchun ochiq bo'ladi.
-                            </p>
+                            <div className="p-4 bg-primary/5 rounded-xl border border-primary/10 flex items-start gap-3">
+                              <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                              <p className="text-[10px] text-primary/70 font-medium leading-relaxed uppercase tracking-wider">
+                                Ushbu tarif tanlangan honalarda avtomatik faollashadi. Agar honada bir nechta xizmat bo'lsa, tarif ularning har biri uchun ochiq bo'ladi.
+                              </p>
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    )}
-
-                    <DialogFooter className="gap-3">
-                      {tariffStep === 2 && (
-                        <Button variant="outline" onClick={() => setTariffStep(1)} className="border-white/10 text-white font-black uppercase tracking-widest text-[10px] h-12">
-                          ORQAGA
-                        </Button>
                       )}
-                      <Button 
-                        disabled={tariffStep === 1 ? !newTariff.name || newTariff.selectedServices.length === 0 : !newTariff.zone}
-                        onClick={() => tariffStep === 1 ? setTariffStep(2) : handleAddTariff()} 
-                        className="flex-1 bg-primary text-black font-black uppercase tracking-widest text-[10px] h-12 rounded-xl shadow-[0_0_30px_rgba(0,255,255,0.3)]"
-                      >
-                        {tariffStep === 1 ? "DAVOM ETISH" : "TARIFNI YARATISH"}
-                      </Button>
-                    </DialogFooter>
-                  </DialogContent>
-                </Dialog>
+
+                      <DialogFooter className="gap-3">
+                        {tariffStep === 2 && (
+                          <Button variant="outline" onClick={() => setTariffStep(1)} className="border-white/10 text-white font-black uppercase tracking-widest text-[10px] h-12">
+                            ORQAGA
+                          </Button>
+                        )}
+                        <Button 
+                          disabled={tariffStep === 1 ? !newTariff.name || newTariff.selectedServices.length === 0 : !newTariff.zone}
+                          onClick={() => tariffStep === 1 ? setTariffStep(2) : handleAddTariff()} 
+                          className="flex-1 bg-primary text-black font-black uppercase tracking-widest text-[10px] h-12 rounded-xl shadow-[0_0_30px_rgba(0,255,255,0.3)]"
+                        >
+                          {tariffStep === 1 ? "DAVOM ETISH" : "TARIFNI YARATISH"}
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                </div>
               </div>
 
               {tariffs.length === 0 ? (
@@ -615,6 +578,16 @@ export default function DashboardPage() {
                     <p className="text-[11px] md:text-[13px] text-[#444f4f] font-medium leading-relaxed">
                       Klubingiz honalari uchun yangi narx rejalarini yarating.
                     </p>
+                  </div>
+
+                  <div className="w-full max-w-md pt-10 border-t border-white/5">
+                    <div className="flex items-center gap-3 mb-6">
+                      <Trash2 className="h-4 w-4 text-destructive opacity-40" />
+                      <span className="text-[10px] font-black uppercase tracking-widest text-[#444f4f]">Yaqinda o'chirilganlar</span>
+                    </div>
+                    <div className="h-16 border border-dashed border-white/5 rounded-2xl flex items-center justify-center">
+                      <span className="text-[9px] font-bold text-[#223333] uppercase">Savatcha bo'sh</span>
+                    </div>
                   </div>
                 </div>
               ) : (
@@ -801,14 +774,26 @@ export default function DashboardPage() {
 
           {activeTab === 'Ombor va Bar' && (
             <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 space-y-8 md:space-y-10">
-              <div className="flex flex-col md:flex-row justify-between items-start gap-4">
-                <div className="space-y-1.5">
-                  <h2 className="text-2xl md:text-4xl font-black text-white uppercase tracking-tight">Ombor va Bar</h2>
-                  <p className="text-xs md:text-sm text-[#444f4f] font-medium">Inventarni real vaqtda boshqarish</p>
-                </div>
-                <Button className="w-full md:w-auto bg-primary text-black font-black uppercase tracking-widest text-[10px] h-10 px-6 rounded-lg shadow-[0_0_20px_rgba(0,255,255,0.2)] hover:bg-primary/90 transition-all flex items-center justify-center gap-2">
-                  <Plus className="h-3.5 w-3.5 stroke-[3px]" /> Yangi mahsulot
-                </Button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                {[
+                  { label: 'JAMI TURLAR', value: '0', icon: Box, desc: 'Ma\'lumot yo\'q' },
+                  { label: 'KAM QOLGAN', value: '0', icon: AlertTriangle, desc: 'Ma\'lumot yo\'q' },
+                  { label: 'BUGUNGI SOTUV', value: '0.00 UZS', icon: Receipt, desc: 'Ma\'lumot yo\'q' },
+                  { label: 'OXIRGI HARAKAT', value: 'Hozir', icon: RefreshCcw, desc: 'Ma\'lumot yo\'q' },
+                ].map((card, idx) => (
+                  <div key={idx} className="bg-[#081414]/50 border border-white/5 p-5 md:p-7 rounded-[20px] md:rounded-[24px] space-y-3 md:space-y-4 group hover:border-primary/20 transition-all">
+                    <div className="h-9 w-9 md:h-10 md:w-10 flex items-center justify-center rounded-xl bg-primary/5 border border-primary/10">
+                      <card.icon className="h-4 w-4 md:h-5 md:w-5 text-primary opacity-60" />
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-[9px] md:text-[10px] font-black text-[#444f4f] uppercase tracking-[0.2em]">{card.label}</p>
+                      <h4 className="text-xl md:text-2xl font-black text-white">{card.value}</h4>
+                    </div>
+                    <p className="text-[8px] md:text-[9px] font-bold text-[#223333] flex items-center gap-1.5">
+                      <span className="h-1 w-3 bg-[#223333] rounded-full" /> {card.desc}
+                    </p>
+                  </div>
+                ))}
               </div>
 
               <div className="relative rounded-[24px] md:rounded-[32px] border-2 border-dashed border-primary/10 min-h-[300px] md:h-[480px] flex flex-col items-center justify-center text-center bg-[#061414]/40 overflow-hidden">
