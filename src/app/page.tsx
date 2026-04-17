@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   Monitor, 
@@ -37,7 +37,8 @@ import {
   Hash,
   Check,
   MapPin,
-  Info
+  Info,
+  AlertTriangle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -48,9 +49,11 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
+import { useToast } from '@/hooks/use-toast';
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('Asosiy');
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -95,6 +98,10 @@ export default function DashboardPage() {
       setServices([...services, { ...newService, id: Date.now() }]);
       setNewService({ name: '', spotNumber: '' });
       setIsServiceModalOpen(false);
+      toast({
+        title: "Muvaffaqiyatli!",
+        description: "Yangi xizmat qo'shildi.",
+      });
     }
   };
 
@@ -103,6 +110,10 @@ export default function DashboardPage() {
     setNewTariff({ name: '', price: '', selectedServices: [], zone: '' });
     setTariffStep(1);
     setIsTariffModalOpen(false);
+    toast({
+      title: "Muvaffaqiyatli!",
+      description: "Yangi tarif yaratildi.",
+    });
   };
 
   const toggleServiceInTariff = (serviceId: number) => {
@@ -122,6 +133,18 @@ export default function DashboardPage() {
     const spots = selected.map(s => s.spotNumber);
     return Array.from(new Set(spots));
   };
+
+  // Joyda bir nechta xizmat borligini aniqlash mantiqi
+  const spotsWithMultipleServices = useMemo(() => {
+    const activeSpots = getSelectedSpotNumbers();
+    return activeSpots.map(spot => {
+      const allServicesInSpot = services.filter(s => s.spotNumber === spot);
+      return {
+        spot,
+        services: allServicesInSpot
+      };
+    }).filter(item => item.services.length > 1);
+  }, [newTariff.selectedServices, services]);
 
   const menuItems = [
     { name: 'Asosiy', icon: LayoutDashboard },
@@ -288,7 +311,7 @@ export default function DashboardPage() {
               <div className="flex flex-col md:flex-row justify-between items-start gap-4">
                 <div className="space-y-1.5">
                   <h2 className="text-2xl md:text-4xl font-black text-white uppercase tracking-tight">Xizmatlar</h2>
-                  <p className="text-xs md:text-sm text-[#444f4f] font-medium">Barcha xizmatlar va ularning joylashuvi</p>
+                  <p className="text-xs md:text-sm text-[#444f4f] font-medium">Barcha xizmatlar va ularning joylashuvi (xona raqamlari)</p>
                 </div>
                 
                 <Dialog open={isServiceModalOpen} onOpenChange={setIsServiceModalOpen}>
@@ -315,13 +338,13 @@ export default function DashboardPage() {
                         </div>
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Joy raqami</Label>
+                        <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Xona (Joy) raqami</Label>
                         <div className="relative group">
                           <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/40 group-focus-within:text-primary transition-colors" />
                           <Input 
                             value={newService.spotNumber}
                             onChange={(e) => setNewService({...newService, spotNumber: e.target.value})}
-                            placeholder="Masalan: 01" 
+                            placeholder="Masalan: 10" 
                             className="bg-[#051111] border-white/5 pl-10 focus:border-primary/30"
                           />
                         </div>
@@ -358,7 +381,7 @@ export default function DashboardPage() {
                         <div className="h-12 w-12 rounded-xl bg-primary/5 border border-primary/10 flex items-center justify-center">
                           <Wrench className="h-6 w-6 text-primary" />
                         </div>
-                        <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black">JOY: {service.spotNumber}</Badge>
+                        <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black">XONA: {service.spotNumber}</Badge>
                       </div>
                       <h4 className="text-xl font-black text-white uppercase">{service.name}</h4>
                       <div className="pt-2 border-t border-white/5">
@@ -386,7 +409,7 @@ export default function DashboardPage() {
                       <Plus className="h-3.5 w-3.5 stroke-[3px]" /> Yangi tarif
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="bg-[#081414] border-white/5 text-white max-w-[500px]">
+                  <DialogContent className="bg-[#081414] border-white/5 text-white max-w-[550px]">
                     <DialogHeader>
                       <DialogTitle className="text-lg font-black uppercase tracking-widest text-primary">
                         {tariffStep === 1 ? "Yangi tarif yaratish" : "Zonani tanlash"}
@@ -395,13 +418,13 @@ export default function DashboardPage() {
 
                     {tariffStep === 1 ? (
                       <div className="space-y-6 py-4">
-                        <div className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
                           <div className="space-y-2">
                             <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Tarif nomi</Label>
                             <Input 
                               value={newTariff.name}
                               onChange={(e) => setNewTariff({...newTariff, name: e.target.value})}
-                              placeholder="Masalan: VIP Soatlik" 
+                              placeholder="VIP Soatlik" 
                               className="bg-[#051111] border-white/5 focus:border-primary/30"
                             />
                           </div>
@@ -411,15 +434,15 @@ export default function DashboardPage() {
                               type="number"
                               value={newTariff.price}
                               onChange={(e) => setNewTariff({...newTariff, price: e.target.value})}
-                              placeholder="Masalan: 15000" 
+                              placeholder="15000" 
                               className="bg-[#051111] border-white/5 focus:border-primary/30"
                             />
                           </div>
                         </div>
 
                         <div className="space-y-3">
-                          <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Xizmatlar (Checkboxlar)</Label>
-                          <div className="grid grid-cols-1 gap-2 max-h-[200px] overflow-y-auto p-1">
+                          <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Xizmatlarni tanlang</Label>
+                          <div className="grid grid-cols-1 gap-2 max-h-[220px] overflow-y-auto pr-1">
                             {services.length === 0 ? (
                               <p className="text-[10px] text-primary/40 font-bold uppercase py-2">Hali xizmatlar qo'shilmagan</p>
                             ) : (
@@ -433,13 +456,34 @@ export default function DashboardPage() {
                                   />
                                   <label htmlFor={`s-${s.id}`} className="flex-1 flex items-center justify-between cursor-pointer">
                                     <span className="text-xs font-bold text-white/90">{s.name}</span>
-                                    <Badge className="bg-primary/10 text-primary text-[9px] font-black uppercase">JOY: {s.spotNumber}</Badge>
+                                    <Badge className="bg-primary/10 text-primary text-[9px] font-black uppercase">XONA: {s.spotNumber}</Badge>
                                   </label>
                                 </div>
                               ))
                             )}
                           </div>
                         </div>
+
+                        {/* Xona ma'lumotlari haqida ogohlantirish */}
+                        {spotsWithMultipleServices.length > 0 && (
+                          <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
+                            <p className="text-[9px] font-black text-primary uppercase tracking-widest">Diqqat! Tanlangan xonalarda bir nechta xizmatlar bor:</p>
+                            <div className="space-y-2">
+                              {spotsWithMultipleServices.map((item, i) => (
+                                <div key={i} className="p-3 bg-primary/5 border border-primary/20 rounded-xl flex items-start gap-3">
+                                  <AlertTriangle className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                                  <div className="space-y-1">
+                                    <p className="text-[10px] text-white font-bold uppercase">XONA {item.spot}:</p>
+                                    <p className="text-[9px] text-primary/70 font-medium leading-tight">
+                                      Bu xonada: {item.services.map(s => s.name).join(', ')} xizmatlari mavjud. 
+                                      Tarif ushbu xonadagi barcha xizmatlar uchun amal qiladi.
+                                    </p>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     ) : (
                       <div className="space-y-6 py-4">
@@ -448,7 +492,7 @@ export default function DashboardPage() {
                           <select 
                             value={newTariff.zone}
                             onChange={(e) => setNewTariff({...newTariff, zone: e.target.value})}
-                            className="w-full h-10 bg-[#051111] border border-white/5 rounded-md px-3 text-sm focus:border-primary/30 outline-none"
+                            className="w-full h-12 bg-[#051111] border border-white/5 rounded-xl px-4 text-sm focus:border-primary/30 outline-none text-white font-bold"
                           >
                             <option value="">Zonani tanlang...</option>
                             <option value="VIP">VIP Hall</option>
@@ -458,19 +502,19 @@ export default function DashboardPage() {
                         </div>
 
                         <div className="space-y-4">
-                          <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Tanlangan xizmatlar joy raqamlari</Label>
+                          <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Birlashtirilgan xona raqamlari</Label>
                           <div className="flex flex-wrap gap-2">
                             {getSelectedSpotNumbers().map((spot, i) => (
-                              <div key={i} className="px-4 py-2 bg-primary/5 border border-primary/20 rounded-lg flex items-center gap-2">
+                              <div key={i} className="px-4 py-2 bg-primary/10 border border-primary/30 rounded-lg flex items-center gap-2 shadow-[0_0_15px_rgba(0,255,255,0.1)]">
                                 <MapPin className="h-3.5 w-3.5 text-primary" />
-                                <span className="text-[11px] font-black text-white">JOY {spot}</span>
+                                <span className="text-[11px] font-black text-white">XONA {spot}</span>
                               </div>
                             ))}
                           </div>
                           <div className="p-4 bg-primary/5 rounded-xl border border-primary/10 flex items-start gap-3">
                             <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                             <p className="text-[10px] text-primary/70 font-medium leading-relaxed uppercase tracking-wider">
-                              Agar tanlangan joy raqamida bir nechta xizmat bo'lsa (Masalan PS5 va PC), o'sha xona barcha xizmatlar uchun ochiq hisoblanadi.
+                              Ushbu tarif tanlangan xonalarda avtomatik faollashadi. Agar xonada bir nechta xizmat bo'lsa, tarif ularning har biri uchun ochiq bo'ladi.
                             </p>
                           </div>
                         </div>
@@ -479,16 +523,16 @@ export default function DashboardPage() {
 
                     <DialogFooter className="gap-3">
                       {tariffStep === 2 && (
-                        <Button variant="outline" onClick={() => setTariffStep(1)} className="border-white/10 text-white font-black uppercase tracking-widest text-[10px]">
+                        <Button variant="outline" onClick={() => setTariffStep(1)} className="border-white/10 text-white font-black uppercase tracking-widest text-[10px] h-12">
                           ORQAGA
                         </Button>
                       )}
                       <Button 
                         disabled={tariffStep === 1 ? !newTariff.name || newTariff.selectedServices.length === 0 : !newTariff.zone}
                         onClick={() => tariffStep === 1 ? setTariffStep(2) : handleAddTariff()} 
-                        className="flex-1 bg-primary text-black font-black uppercase tracking-widest text-[10px] h-12 rounded-xl"
+                        className="flex-1 bg-primary text-black font-black uppercase tracking-widest text-[10px] h-12 rounded-xl shadow-[0_0_30px_rgba(0,255,255,0.3)]"
                       >
-                        {tariffStep === 1 ? "DAVOM ETISH" : "YAKUNLASH"}
+                        {tariffStep === 1 ? "DAVOM ETISH" : "TARIFNI YARATISH"}
                       </Button>
                     </DialogFooter>
                   </DialogContent>
@@ -509,32 +553,32 @@ export default function DashboardPage() {
                   <div className="text-center space-y-3 md:space-y-4 max-w-xs mb-8 md:mb-12 px-4">
                     <h2 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight">Tariflar mavjud emas</h2>
                     <p className="text-[11px] md:text-[13px] text-[#444f4f] font-medium leading-relaxed">
-                      Klubingiz uchun yangi narx rejalarini yarating.
+                      Klubingiz xonalari uchun yangi narx rejalarini yarating.
                     </p>
                   </div>
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {tariffs.map((t) => (
-                    <div key={t.id} className="bg-[#081414]/50 border border-white/5 p-8 rounded-[32px] space-y-6 group hover:border-primary/30 transition-all relative overflow-hidden">
+                    <div key={t.id} className="bg-[#081414]/50 border border-white/5 p-8 rounded-[32px] space-y-6 group hover:border-primary/30 transition-all relative overflow-hidden shadow-2xl">
                        <div className="absolute top-0 right-0 p-6">
-                          <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black">{t.zone}</Badge>
+                          <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black uppercase">{t.zone}</Badge>
                        </div>
                        <div className="space-y-2">
-                          <h4 className="text-2xl font-black text-white uppercase">{t.name}</h4>
+                          <h4 className="text-2xl font-black text-white uppercase tracking-tight">{t.name}</h4>
                           <p className="text-primary text-xl font-black">{Number(t.price).toLocaleString()} UZS</p>
                        </div>
-                       <div className="space-y-3">
-                          <p className="text-[10px] font-black text-[#444f4f] uppercase tracking-widest">XIZMATLAR:</p>
+                       <div className="space-y-3 pt-4 border-t border-white/5">
+                          <p className="text-[10px] font-black text-[#444f4f] uppercase tracking-widest">BIRIKTIRILGAN XONALAR:</p>
                           <div className="flex flex-wrap gap-2">
-                            {t.selectedServices.map((sid: number) => {
+                            {Array.from(new Set(t.selectedServices.map((sid: number) => {
                               const s = services.find(x => x.id === sid);
-                              return (
-                                <Badge key={sid} variant="outline" className="border-white/5 bg-white/5 text-[9px] font-bold text-white/60">
-                                  {s?.name || 'Xizmat'}
-                                </Badge>
-                              );
-                            })}
+                              return s?.spotNumber;
+                            }))).map((spot, i) => (
+                              <Badge key={i} variant="outline" className="border-primary/20 bg-primary/5 text-[9px] font-bold text-primary px-3">
+                                XONA {spot}
+                              </Badge>
+                            ))}
                           </div>
                        </div>
                     </div>
