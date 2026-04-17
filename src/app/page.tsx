@@ -9,7 +9,6 @@ import {
   Users, 
   BarChart3, 
   Settings, 
-  Search, 
   Bell, 
   LayoutDashboard,
   LogOut,
@@ -35,9 +34,7 @@ import {
   Layers,
   Wrench,
   Hash,
-  Check,
   MapPin,
-  Info,
   AlertTriangle,
   Trash2,
   Key
@@ -94,9 +91,12 @@ export default function DashboardPage() {
 
   const handleAddService = () => {
     if (newService.name && newService.spotNumber) {
+      const names = newService.name.split(',').map(n => n.trim().toUpperCase()).filter(n => n !== '');
+      
       const newItem = {
         id: Date.now(),
-        name: newService.name.toUpperCase(),
+        name: names.join(', '),
+        names: names,
         spotNumber: newService.spotNumber
       };
       
@@ -292,19 +292,13 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-center gap-2 md:gap-3">
-             <div className="hidden md:relative md:group md:flex md:min-w-[240px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-primary group-focus-within:text-primary transition-colors" />
-              <Input 
-                placeholder="Qidirish..." 
-                className="w-full h-10 pl-9 bg-[#081414] border-white/5 text-xs text-white placeholder:text-[#444f4f] focus:ring-0 focus:border-primary/30"
-              />
-            </div>
             <button className="h-9 w-9 md:h-10 md:w-10 flex items-center justify-center rounded-xl bg-[#081414] border border-white/5 text-[#444f4f] hover:text-primary transition-colors">
               <Bell className="h-4 w-4" />
             </button>
-            <button onClick={handleLogout} className="h-9 w-9 md:h-10 md:w-10 flex items-center justify-center rounded-xl bg-[#081414] border border-white/5 text-[#444f4f] hover:text-primary transition-colors">
-              <LogOut className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-primary/20 bg-primary/5">
+              <div className="h-2 w-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_#00ffff]" />
+              <span className="text-[10px] font-black text-primary uppercase tracking-widest hidden sm:inline">Real Time</span>
+            </div>
           </div>
         </header>
 
@@ -342,7 +336,7 @@ export default function DashboardPage() {
                         </div>
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Hona (Joy) raqami</Label>
+                        <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Hona raqami</Label>
                         <div className="relative group">
                           <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/40 group-focus-within:text-primary transition-colors" />
                           <Input 
@@ -643,7 +637,7 @@ export default function DashboardPage() {
                      <div className="relative h-16 w-16 md:h-24 md:w-24 flex items-center justify-center rounded-full border border-white/10 bg-[#051111]">
                         <BarChart className="h-8 w-8 md:h-10 md:w-10 text-primary opacity-30" />
                         <div className="absolute -bottom-1 -right-1 md:-bottom-2 md:-right-2 h-8 w-8 md:h-10 md:w-10 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center shadow-[0_0_20px_rgba(0,255,255,0.2)]">
-                           <Search className="h-3 w-3 md:h-4 md:w-4 text-primary" />
+                           <RefreshCcw className="h-3 w-3 md:h-4 md:w-4 text-primary" />
                         </div>
                      </div>
                      <div className="space-y-2 md:space-y-3">
