@@ -57,8 +57,9 @@ export default function DashboardPage() {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [currentTime, setCurrentTime] = useState<string>('');
   
-  // Xizmatlar state - Bo'sh massiv
+  // Xizmatlar state
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
   const [services, setServices] = useState<any[]>([]);
   const [newService, setNewService] = useState({ 
@@ -82,6 +83,14 @@ export default function DashboardPage() {
     } else {
       setIsCheckingAuth(false);
     }
+
+    // Jonli soat funksiyasi
+    const timer = setInterval(() => {
+      const now = new Date();
+      setCurrentTime(now.toLocaleTimeString('uz-UZ', { hour12: false }));
+    }, 1000);
+
+    return () => clearInterval(timer);
   }, [router]);
 
   const handleLogout = () => {
@@ -295,9 +304,11 @@ export default function DashboardPage() {
             <button className="h-9 w-9 md:h-10 md:w-10 flex items-center justify-center rounded-xl bg-[#081414] border border-white/5 text-[#444f4f] hover:text-primary transition-colors">
               <Bell className="h-4 w-4" />
             </button>
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-primary/20 bg-primary/5">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-primary/20 bg-primary/5 min-w-[110px] justify-center">
               <div className="h-2 w-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_#00ffff]" />
-              <span className="text-[10px] font-black text-primary uppercase tracking-widest hidden sm:inline">Real Time</span>
+              <span className="text-[10px] font-black text-primary uppercase tracking-widest font-mono">
+                {currentTime || '--:--:--'}
+              </span>
             </div>
           </div>
         </header>
