@@ -34,7 +34,8 @@ import {
   Trash2,
   MoreVertical,
   Banknote,
-  Coins
+  Coins,
+  AlertCircle
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -181,7 +182,7 @@ export default function DashboardPage() {
     if (!selectedSession) return;
     setTariffs(prev => prev.map(t => t.id === selectedSession.id ? { ...t, startTime: editTimes.start, endTime: editTimes.end } : t));
     setSelectedSession(prev => prev ? { ...prev, startTime: editTimes.start, endTime: editTimes.end } : null);
-    toast({ title: "Vaqtlar yangilandi", description: "Bron qilish vaqtlari muvaffaqiyatli saqlandi." });
+    toast({ title: "Vaqtlar yangilandi", description: "Band qilish vaqtlari muvaffaqiyatli saqlandi." });
   };
 
   const handleStopSession = (sessionId: string) => {
@@ -546,97 +547,135 @@ export default function DashboardPage() {
         </div>
 
         <Dialog open={isSessionDetailOpen} onOpenChange={setIsSessionDetailOpen}>
-          <DialogContent className="bg-[#0a1a1a] border-white/5 text-white max-w-2xl rounded-[32px] p-6 shadow-[0_0_100px_rgba(0,0,0,0.7)] overflow-hidden">
-            <DialogHeader>
-              <DialogTitle className="text-xl font-black uppercase tracking-tight">XONA {selectedSession?.roomNumbers.join(', ')} - SEANS TAFSILOTLARI</DialogTitle>
-              <DialogDescription className="text-[10px] text-muted-foreground/60 font-medium uppercase tracking-widest">Hozirgi seans holati va amallari</DialogDescription>
-            </DialogHeader>
-            <div className="flex flex-col gap-6 pt-4">
-              <div className="flex items-center justify-between border-b border-white/5 pb-5">
-                <div className="flex items-center gap-4">
-                  <div className="h-14 w-14 flex items-center justify-center rounded-2xl bg-primary/5 border border-primary/20 shadow-[0_0_30px_rgba(0,255,255,0.05)]">
-                    <Key className="h-6 w-6 text-primary" />
-                  </div>
-                  <div className="space-y-0.5">
-                    <h2 className="text-xl font-black uppercase tracking-tight">{selectedSession?.name}</h2>
+          <DialogContent className="bg-[#0a1a1a] border-white/10 text-white max-w-2xl rounded-[24px] p-0 shadow-[0_0_100px_rgba(0,0,0,0.8)] overflow-hidden">
+            <DialogHeader className="p-6 border-b border-white/5 bg-[#0d1f1f]/30">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1">
+                  <DialogTitle className="text-xl font-black uppercase tracking-tight flex items-center gap-3">
+                    <span className="text-primary">XONA {selectedSession?.roomNumbers.join(', ')}</span>
                     <Badge className={cn(
-                      "h-6 px-3 font-black uppercase tracking-widest rounded-lg text-[8px]",
+                      "h-6 px-3 font-black uppercase tracking-widest rounded-lg text-[8px] border-none shadow-none",
                       selectedSession?.status === 'active' ? "bg-primary text-black" : "bg-white/5 text-white/40"
                     )}>
-                      {selectedSession?.status === 'active' ? 'FAOL' : 'KUTILMOQDA'}
+                      {selectedSession?.status === 'active' ? 'FAOL SEANS' : 'KUTILMOQDA'}
                     </Badge>
-                  </div>
+                  </DialogTitle>
+                  <DialogDescription className="text-[10px] text-muted-foreground/50 font-medium uppercase tracking-[0.2em]">
+                    Boshqaruv markazi / {selectedSession?.name}
+                  </DialogDescription>
                 </div>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div className="space-y-4">
-                  <div className="bg-[#051111] border border-white/5 rounded-2xl p-4 space-y-3">
-                    <p className="text-[9px] font-black text-primary/40 uppercase tracking-widest">XIZMATLAR</p>
+            </DialogHeader>
+            
+            <div className="p-8 space-y-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {/* Chap tomon: Ma'lumotlar */}
+                <div className="space-y-6">
+                  <div className="space-y-4">
+                    <p className="text-[9px] font-black text-primary uppercase tracking-[0.3em] flex items-center gap-2">
+                       <Zap className="h-3 w-3" /> BIRIKTIRILGAN XIZMATLAR
+                    </p>
                     <div className="flex flex-wrap gap-2">
                       {selectedSession?.services.map((svc, i) => (
-                        <span key={i} className="text-[10px] font-bold text-white/80 bg-white/5 px-2 py-1 rounded-md">{svc}</span>
+                        <div key={i} className="px-3 py-1.5 rounded-lg bg-white/5 border border-white/5 text-[10px] font-bold text-white/80 uppercase tracking-tight">
+                          {svc}
+                        </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="bg-[#051111] border border-white/5 rounded-2xl p-4 space-y-4">
-                    <p className="text-[9px] font-black text-primary/40 uppercase tracking-widest">BAND QILISH VAQTI:</p>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="space-y-1">
-                        <Label className="text-[8px] font-bold text-white/30 uppercase">DAN:</Label>
-                        <Input 
-                          type="time" 
-                          value={editTimes.start}
-                          onChange={(e) => setEditTimes({...editTimes, start: e.target.value})}
-                          className="h-9 bg-white/5 border-white/10 text-xs font-black text-primary"
-                        />
+                  <div className="p-5 rounded-2xl bg-[#0d1f1f]/50 border border-primary/10 space-y-5">
+                    <p className="text-[9px] font-black text-primary uppercase tracking-[0.3em]">BAND QILISH VAQTI</p>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="text-[8px] font-bold text-white/40 uppercase tracking-widest">BOSHLANISH:</Label>
+                        <div className="relative group">
+                          <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-primary/40" />
+                          <Input 
+                            type="time" 
+                            value={editTimes.start}
+                            onChange={(e) => setEditTimes({...editTimes, start: e.target.value})}
+                            className="h-10 pl-9 bg-[#051111] border-white/5 text-xs font-black text-primary rounded-xl focus:border-primary/50 transition-all"
+                          />
+                        </div>
                       </div>
-                      <div className="space-y-1">
-                        <Label className="text-[8px] font-bold text-white/30 uppercase">GACHA:</Label>
-                        <Input 
-                          type="time" 
-                          value={editTimes.end}
-                          onChange={(e) => setEditTimes({...editTimes, end: e.target.value})}
-                          className="h-9 bg-white/5 border-white/10 text-xs font-black text-primary"
-                        />
+                      <div className="space-y-2">
+                        <Label className="text-[8px] font-bold text-white/40 uppercase tracking-widest">TUGASH:</Label>
+                        <div className="relative group">
+                          <Clock className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-primary/40" />
+                          <Input 
+                            type="time" 
+                            value={editTimes.end}
+                            onChange={(e) => setEditTimes({...editTimes, end: e.target.value})}
+                            className="h-10 pl-9 bg-[#051111] border-white/5 text-xs font-black text-primary rounded-xl focus:border-primary/50 transition-all"
+                          />
+                        </div>
                       </div>
                     </div>
-                    <Button onClick={handleUpdateBookingTimes} variant="outline" className="w-full h-8 text-[9px] border-primary/20 text-primary hover:bg-primary hover:text-black font-black uppercase tracking-widest">
-                      SAQLASH
+                    <Button onClick={handleUpdateBookingTimes} className="w-full h-10 text-[9px] bg-primary/10 hover:bg-primary text-primary hover:text-black border border-primary/20 font-black uppercase tracking-[0.2em] rounded-xl transition-all">
+                      VAQTNI SAQLASH
                     </Button>
                   </div>
                 </div>
 
-                <div className="space-y-4">
-                  <div className="bg-[#051111] border border-white/5 rounded-2xl p-4 flex flex-col items-center justify-center text-center space-y-1">
-                    <p className="text-[10px] font-black text-primary uppercase tracking-widest">HISOBLANMOQDA:</p>
-                    <span className="text-3xl font-black text-white">
-                      {selectedSession ? (selectedSession.status === 'active' ? calculateSessionPrice(selectedSession) : 0).toLocaleString() : 0}
-                    </span>
-                    <span className="text-[9px] font-black text-white/30 uppercase tracking-widest">UZS</span>
+                {/* O'ng tomon: Hisob-kitob va Amallar */}
+                <div className="space-y-6">
+                  <div className="bg-[#051111] border border-white/5 rounded-3xl p-8 flex flex-col items-center justify-center text-center space-y-2 relative overflow-hidden group">
+                    <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-30 group-hover:opacity-100 transition-opacity" />
+                    <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em]">HISOBLANMOQDA</p>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-5xl font-black text-white tracking-tighter">
+                        {selectedSession ? (selectedSession.status === 'active' ? calculateSessionPrice(selectedSession) : 0).toLocaleString() : 0}
+                      </span>
+                      <span className="text-xs font-black text-white/20 uppercase">UZS</span>
+                    </div>
+                    {selectedSession?.status === 'active' && (
+                      <div className="flex items-center gap-2 mt-4 text-[8px] font-black text-primary/60 uppercase tracking-widest bg-primary/5 px-3 py-1 rounded-full border border-primary/10">
+                        <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+                        Daqiqabay hisob
+                      </div>
+                    )}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 h-full">
+                  <div className="grid grid-cols-2 gap-4 h-[120px]">
                     <Button 
                       onClick={() => selectedSession && handleStartSession(selectedSession.id)}
                       disabled={selectedSession?.status === 'active'}
-                      className="h-full bg-primary/5 border border-primary/20 text-primary font-black uppercase tracking-widest rounded-2xl hover:bg-primary hover:text-black transition-all flex flex-col items-center justify-center gap-1.5 py-4"
+                      className={cn(
+                        "h-full flex flex-col items-center justify-center gap-3 rounded-2xl font-black uppercase tracking-[0.2em] transition-all",
+                        selectedSession?.status === 'active' 
+                          ? "bg-white/5 text-white/20 border border-white/5" 
+                          : "bg-primary text-black shadow-[0_10px_30px_rgba(0,255,255,0.2)] hover:scale-[1.02] hover:bg-primary/90"
+                      )}
                     >
-                      <PlayCircle className="h-6 w-6" />
+                      <PlayCircle className="h-7 w-7" />
                       <span className="text-[10px]">VAQT YOQISH</span>
                     </Button>
                     <Button 
                       onClick={() => selectedSession && handleStopSession(selectedSession.id)}
-                      className="h-full bg-destructive/5 border border-destructive/20 text-destructive font-black uppercase tracking-widest rounded-2xl hover:bg-destructive hover:text-white transition-all flex flex-col items-center justify-center gap-1.5 py-4"
+                      className="h-full bg-white/5 hover:bg-destructive hover:text-white border border-white/10 text-white/60 font-black uppercase tracking-[0.2em] rounded-2xl transition-all flex flex-col items-center justify-center gap-3"
                     >
-                      <StopCircle className="h-6 w-6" />
+                      <StopCircle className="h-7 w-7" />
                       <span className="text-[10px]">YOPISH</span>
+                    </Button>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <Button variant="outline" className="h-12 border-white/10 text-[9px] font-black text-white/50 uppercase tracking-widest hover:bg-white/5 rounded-xl flex items-center gap-2">
+                       <Banknote className="h-4 w-4" /> QARZGA YOPISH
+                    </Button>
+                    <Button variant="outline" className="h-12 border-white/10 text-[9px] font-black text-white/50 uppercase tracking-widest hover:bg-white/5 rounded-xl flex items-center gap-2">
+                       <Coins className="h-4 w-4" /> TO'LOV TURI
                     </Button>
                   </div>
                 </div>
               </div>
             </div>
+
+            <footer className="p-4 bg-[#051111] border-t border-white/5 flex items-center justify-center gap-4">
+               <AlertCircle className="h-3 w-3 text-white/20" />
+               <span className="text-[8px] font-black text-white/20 uppercase tracking-[0.4em]">Kivo Management Secure Protocol v2.4</span>
+            </footer>
           </DialogContent>
         </Dialog>
 
