@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useState, useMemo } from 'react';
@@ -50,6 +51,30 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 
+// Alohida soat komponenti - faqat o'zi yangilanadi
+const LiveClock = () => {
+  const [time, setTime] = useState<string>('');
+
+  useEffect(() => {
+    const updateTime = () => {
+      const now = new Date();
+      setTime(now.toLocaleTimeString('uz-UZ', { hour12: false }));
+    };
+    updateTime();
+    const timer = setInterval(updateTime, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-primary/20 bg-primary/5 min-w-[110px] justify-center">
+      <div className="h-2 w-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_#00ffff]" />
+      <span className="text-[10px] font-black text-primary uppercase tracking-widest font-mono">
+        {time || '--:--:--'}
+      </span>
+    </div>
+  );
+};
+
 export default function DashboardPage() {
   const router = useRouter();
   const { toast } = useToast();
@@ -57,7 +82,6 @@ export default function DashboardPage() {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const [currentTime, setCurrentTime] = useState<string>('');
   
   // Xizmatlar state
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
@@ -83,14 +107,6 @@ export default function DashboardPage() {
     } else {
       setIsCheckingAuth(false);
     }
-
-    // Jonli soat funksiyasi
-    const timer = setInterval(() => {
-      const now = new Date();
-      setCurrentTime(now.toLocaleTimeString('uz-UZ', { hour12: false }));
-    }, 1000);
-
-    return () => clearInterval(timer);
   }, [router]);
 
   const handleLogout = () => {
@@ -304,12 +320,7 @@ export default function DashboardPage() {
             <button className="h-9 w-9 md:h-10 md:w-10 flex items-center justify-center rounded-xl bg-[#081414] border border-white/5 text-[#444f4f] hover:text-primary transition-colors">
               <Bell className="h-4 w-4" />
             </button>
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-primary/20 bg-primary/5 min-w-[110px] justify-center">
-              <div className="h-2 w-2 rounded-full bg-primary animate-pulse shadow-[0_0_8px_#00ffff]" />
-              <span className="text-[10px] font-black text-primary uppercase tracking-widest font-mono">
-                {currentTime || '--:--:--'}
-              </span>
-            </div>
+            <LiveClock />
           </div>
         </header>
 
