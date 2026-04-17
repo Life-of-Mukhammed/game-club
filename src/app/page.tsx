@@ -38,7 +38,8 @@ import {
   Check,
   MapPin,
   Info,
-  AlertTriangle
+  AlertTriangle,
+  Trash2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -66,7 +67,10 @@ export default function DashboardPage() {
     { id: 2, name: 'PS5 Standard', spotNumber: '10' },
     { id: 3, name: 'PC VIP', spotNumber: '05' }
   ]);
-  const [newService, setNewService] = useState({ name: '', spotNumber: '' });
+  const [newService, setNewService] = useState<{ names: string[], spotNumber: string }>({ 
+    names: [''], 
+    spotNumber: '' 
+  });
 
   // Tariflar state
   const [isTariffModalOpen, setIsTariffModalOpen] = useState(false);
@@ -93,14 +97,38 @@ export default function DashboardPage() {
     router.push('/login');
   };
 
+  const addServiceNameField = () => {
+    setNewService({ ...newService, names: [...newService.names, ''] });
+  };
+
+  const removeServiceNameField = (index: number) => {
+    if (newService.names.length > 1) {
+      const newNames = [...newService.names];
+      newNames.splice(index, 1);
+      setNewService({ ...newService, names: newNames });
+    }
+  };
+
+  const updateServiceName = (index: number, value: string) => {
+    const newNames = [...newService.names];
+    newNames[index] = value;
+    setNewService({ ...newService, names: newNames });
+  };
+
   const handleAddService = () => {
-    if (newService.name && newService.spotNumber) {
-      setServices([...services, { ...newService, id: Date.now() }]);
-      setNewService({ name: '', spotNumber: '' });
+    const validNames = newService.names.filter(n => n.trim() !== '');
+    if (validNames.length > 0 && newService.spotNumber) {
+      const newItems = validNames.map((name, index) => ({
+        id: Date.now() + index,
+        name: name,
+        spotNumber: newService.spotNumber
+      }));
+      setServices([...services, ...newItems]);
+      setNewService({ names: [''], spotNumber: '' });
       setIsServiceModalOpen(false);
       toast({
         title: "Muvaffaqiyatli!",
-        description: "Yangi xizmat qo'shildi.",
+        description: `${validNames.length} ta xizmat qo'shildi.`,
       });
     }
   };
@@ -316,7 +344,7 @@ export default function DashboardPage() {
                 
                 <Dialog open={isServiceModalOpen} onOpenChange={setIsServiceModalOpen}>
                   <DialogTrigger asChild>
-                    <Button className="w-full md:w-auto bg-primary text-black font-black uppercase tracking-widest text-[10px] h-10 px-6 rounded-lg shadow-[0_0_20px_rgba(0,255,255,0.2)] hover:bg-primary/90 transition-all flex items-center justify-center gap-2">
+                    <Button onClick={() => setNewService({ names: [''], spotNumber: '' })} className="w-full md:w-auto bg-primary text-black font-black uppercase tracking-widest text-[10px] h-10 px-6 rounded-lg shadow-[0_0_20px_rgba(0,255,255,0.2)] hover:bg-primary/90 transition-all flex items-center justify-center gap-2">
                       <Plus className="h-3.5 w-3.5 stroke-[3px]" /> Yangi xizmat
                     </Button>
                   </DialogTrigger>
@@ -324,17 +352,42 @@ export default function DashboardPage() {
                     <DialogHeader>
                       <DialogTitle className="text-lg font-black uppercase tracking-widest text-primary">Yangi xizmat qo'shish</DialogTitle>
                     </DialogHeader>
-                    <div className="space-y-4 py-4">
-                      <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Xizmat nomi</Label>
-                        <div className="relative group">
-                          <Wrench className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/40 group-focus-within:text-primary transition-colors" />
-                          <Input 
-                            value={newService.name}
-                            onChange={(e) => setNewService({...newService, name: e.target.value})}
-                            placeholder="Masalan: PS5 Pro" 
-                            className="bg-[#051111] border-white/5 pl-10 focus:border-primary/30"
-                          />
+                    <div className="space-y-5 py-4">
+                      <div className="space-y-3">
+                        <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Xizmat nomi (Bir nechta qo'shish mumkin)</Label>
+                        <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1">
+                          {newService.names.map((name, index) => (
+                            <div key={index} className="flex gap-2 animate-in fade-in slide-in-from-top-1 duration-200">
+                              <div className="relative group flex-1">
+                                <Wrench className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/40 group-focus-within:text-primary transition-colors" />
+                                <Input 
+                                  value={name}
+                                  onChange={(e) => updateServiceName(index, e.target.value)}
+                                  placeholder="Masalan: PS5 Pro" 
+                                  className="bg-[#051111] border-white/5 pl-10 focus:border-primary/30 h-10 text-xs"
+                                />
+                              </div>
+                              {index === newService.names.length - 1 ? (
+                                <Button 
+                                  type="button" 
+                                  onClick={addServiceNameField}
+                                  variant="outline" 
+                                  className="shrink-0 h-10 w-10 border-primary/20 bg-primary/5 text-primary hover:bg-primary/10 p-0"
+                                >
+                                  <Plus className="h-4 w-4" />
+                                </Button>
+                              ) : (
+                                <Button 
+                                  type="button" 
+                                  onClick={() => removeServiceNameField(index)}
+                                  variant="outline" 
+                                  className="shrink-0 h-10 w-10 border-destructive/20 bg-destructive/5 text-destructive hover:bg-destructive/10 p-0"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
+                              )}
+                            </div>
+                          ))}
                         </div>
                       </div>
                       <div className="space-y-2">
@@ -345,7 +398,7 @@ export default function DashboardPage() {
                             value={newService.spotNumber}
                             onChange={(e) => setNewService({...newService, spotNumber: e.target.value})}
                             placeholder="Masalan: 10" 
-                            className="bg-[#051111] border-white/5 pl-10 focus:border-primary/30"
+                            className="bg-[#051111] border-white/5 pl-10 focus:border-primary/30 h-10 text-xs"
                           />
                         </div>
                       </div>
