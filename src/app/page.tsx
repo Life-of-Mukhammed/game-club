@@ -1,6 +1,7 @@
+
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   Monitor, 
@@ -78,11 +79,12 @@ interface ServiceRoom {
 interface Tariff {
   id: string;
   name: string;
-  price: string;
+  hourlyPrice: number;
   roomNumbers: string[];
   services: string[];
   startTime: string;
   endTime: string;
+  actualStartTimestamp?: number;
   status: 'pending' | 'active' | 'finished';
 }
 
@@ -108,6 +110,14 @@ export default function DashboardPage() {
 
   const [selectedSession, setSelectedSession] = useState<Tariff | null>(null);
   const [isSessionDetailOpen, setIsSessionDetailOpen] = useState(false);
+  const [editTimes, setEditTimes] = useState({ start: '--:--', end: '--:--' });
+
+  // Real-time counter logic for active sessions
+  const [nowTimestamp, setNowTimestamp] = useState(Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNowTimestamp(Date.now()), 10000); // Update every 10s for price
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const isLoggedIn = localStorage.getItem('isLoggedIn');
@@ -140,7 +150,7 @@ export default function DashboardPage() {
     const createdTariff: Tariff = {
       id: Math.random().toString(36).substr(2, 9),
       name: newTariff.name,
-      price: newTariff.price,
+      hourlyPrice: Number(newTariff.price),
       roomNumbers: Array.from(new Set(roomNums)),
       services: allServices,
       startTime: "--:--",
@@ -156,19 +166,36 @@ export default function DashboardPage() {
   const handleStartSession = (sessionId: string) => {
     const now = new Date();
     const startStr = now.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
-    const end = new Date(now.getTime() + 60 * 60 * 1000);
-    const endStr = end.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
-    setTariffs(prev => prev.map(t => t.id === sessionId ? { ...t, startTime: startStr, endTime: endStr, status: 'active' } : t));
-    if (selectedSession?.id === sessionId) {
-      setSelectedSession(prev => prev ? { ...prev, startTime: startStr, endTime: endStr, status: 'active' } : null);
-    }
+    setTariffs(prev => prev.map(t => {
+      if (t.id === sessionId) {
+        const updated = { ...t, startTime: startStr, actualStartTimestamp: Date.now(), status: 'active' as const };
+        if (selectedSession?.id === sessionId) setSelectedSession(updated);
+        return updated;
+      }
+      return t;
+    }));
     toast({ title: "Vaqt yoqildi!", description: `Seans ${startStr} da boshlandi.` });
+  };
+
+  const handleUpdateBookingTimes = () => {
+    if (!selectedSession) return;
+    setTariffs(prev => prev.map(t => t.id === selectedSession.id ? { ...t, startTime: editTimes.start, endTime: editTimes.end } : t));
+    setSelectedSession(prev => prev ? { ...prev, startTime: editTimes.start, endTime: editTimes.end } : null);
+    toast({ title: "Vaqtlar yangilandi", description: "Bron qilish vaqtlari muvaffaqiyatli saqlandi." });
   };
 
   const handleStopSession = (sessionId: string) => {
     setTariffs(prev => prev.filter(t => t.id !== sessionId));
     setIsSessionDetailOpen(false);
     toast({ title: "Seans yopildi", description: "To'lov muvaffaqiyatli yakunlandi." });
+  };
+
+  const calculateSessionPrice = (tariff: Tariff) => {
+    if (tariff.status !== 'active' || !tariff.actualStartTimestamp) return 0;
+    const elapsedMs = nowTimestamp - tariff.actualStartTimestamp;
+    const elapsedMinutes = Math.floor(elapsedMs / (1000 * 60));
+    const pricePerMinute = tariff.hourlyPrice / 60;
+    return Math.max(0, Math.floor(elapsedMinutes * pricePerMinute));
   };
 
   const menuItems = [
@@ -332,6 +359,7 @@ export default function DashboardPage() {
                       key={tariff.id} 
                       onClick={() => {
                         setSelectedSession(tariff);
+                        setEditTimes({ start: tariff.startTime, end: tariff.endTime });
                         setIsSessionDetailOpen(true);
                       }}
                       className="bg-[#0a1f1f]/60 border border-white/5 rounded-2xl p-5 space-y-4 hover:border-primary/20 transition-all shadow-xl backdrop-blur-sm relative overflow-hidden group cursor-pointer"
@@ -350,7 +378,7 @@ export default function DashboardPage() {
                       <div className="space-y-4">
                         <div className="p-3 rounded-xl bg-primary/5 border border-primary/10">
                           <p className="text-primary font-black text-base uppercase tracking-tight">
-                            {Number(tariff.price).toLocaleString()} UZS
+                            {tariff.status === 'active' ? calculateSessionPrice(tariff).toLocaleString() : tariff.hourlyPrice.toLocaleString()} UZS
                           </p>
                           <div className="flex flex-wrap gap-1 mt-1.5">
                             {tariff.services.map((s, i) => (
@@ -371,16 +399,10 @@ export default function DashboardPage() {
                            <div className="flex items-center gap-3 pt-2 border-t border-white/5">
                               <Hourglass className="h-3.5 w-3.5 text-primary/30" />
                               <span className="text-primary font-black tracking-widest">
-                                {tariff.status === 'active' ? "QOLDI: 00:59:22" : "KUTILMOQDA"}
+                                {tariff.status === 'active' ? "DAIQABAY HISOBLANMOQDA" : "KUTILMOQDA"}
                               </span>
                            </div>
                         </div>
-                      </div>
-                      <div className="h-1 w-full bg-white/5 rounded-full overflow-hidden">
-                         <div className={cn(
-                           "h-full bg-primary shadow-[0_0_8px_#00ffff] transition-all duration-500",
-                           tariff.status === 'active' ? "w-1/3" : "w-0"
-                         )} />
                       </div>
                     </div>
                   ))}
@@ -466,7 +488,7 @@ export default function DashboardPage() {
                     <div key={t.id} className="bg-[#0a1515] border border-white/5 p-6 rounded-2xl space-y-5 hover:border-primary/20 transition-all shadow-lg group">
                       <div className="space-y-1">
                         <h4 className="text-xl font-black text-white uppercase tracking-tight">{t.name}</h4>
-                        <p className="text-primary font-black text-lg tracking-tight">{Number(t.price).toLocaleString()} UZS</p>
+                        <p className="text-primary font-black text-lg tracking-tight">{t.hourlyPrice.toLocaleString()} UZS / SOAT</p>
                       </div>
                       <div className="space-y-2">
                         <p className="text-[8px] font-black text-[#444f4f] uppercase tracking-widest">XIZMATLAR:</p>
@@ -521,119 +543,97 @@ export default function DashboardPage() {
               </div>
             </div>
           )}
-
-          {activeTab !== 'Kassa' && activeTab !== 'Asosiy' && activeTab !== 'Xizmatlar' && activeTab !== 'Tariflar' && (
-            <div className="h-full flex flex-col items-center justify-center animate-in fade-in zoom-in-95 duration-700 py-10">
-               <div className="relative h-40 w-40 rounded-[40px] bg-[#081414] border border-primary/10 flex flex-col items-center justify-center shadow-[0_0_50px_rgba(0,255,255,0.02)] overflow-hidden mb-6">
-                 <Database className="h-12 w-12 text-primary opacity-20" />
-                 <div className="absolute inset-0 bg-gradient-to-t from-primary/5 to-transparent" />
-               </div>
-               <h2 className="text-lg md:text-xl font-black text-white uppercase tracking-tighter">{activeTab} BO'LIMI BOSHLANMOQDA</h2>
-               <p className="text-[10px] text-[#444f4f] font-bold uppercase tracking-widest mt-2 leading-relaxed text-center max-w-[200px]">
-                 Ushbu modul hozirda sinov rejimida.
-               </p>
-            </div>
-          )}
         </div>
 
         <Dialog open={isSessionDetailOpen} onOpenChange={setIsSessionDetailOpen}>
-          <DialogContent className="bg-[#0a1a1a] border-white/5 text-white max-w-4xl rounded-[32px] p-6 shadow-[0_0_100px_rgba(0,0,0,0.7)] overflow-hidden">
-            <DialogHeader className="sr-only">
-              <DialogTitle>Seans Tafsilotlari - Xona {selectedSession?.roomNumbers.join(', ')}</DialogTitle>
-              <DialogDescription>Hozirgi seans holati va amallari</DialogDescription>
+          <DialogContent className="bg-[#0a1a1a] border-white/5 text-white max-w-2xl rounded-[32px] p-6 shadow-[0_0_100px_rgba(0,0,0,0.7)] overflow-hidden">
+            <DialogHeader>
+              <DialogTitle className="text-xl font-black uppercase tracking-tight">XONA {selectedSession?.roomNumbers.join(', ')} - SEANS TAFSILOTLARI</DialogTitle>
+              <DialogDescription className="text-[10px] text-muted-foreground/60 font-medium uppercase tracking-widest">Hozirgi seans holati va amallari</DialogDescription>
             </DialogHeader>
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-6 pt-4">
               <div className="flex items-center justify-between border-b border-white/5 pb-5">
                 <div className="flex items-center gap-4">
                   <div className="h-14 w-14 flex items-center justify-center rounded-2xl bg-primary/5 border border-primary/20 shadow-[0_0_30px_rgba(0,255,255,0.05)]">
                     <Key className="h-6 w-6 text-primary" />
                   </div>
                   <div className="space-y-0.5">
-                    <h2 className="text-2xl font-black uppercase tracking-tight">XONA {selectedSession?.roomNumbers.join(', ')}</h2>
-                    <p className="text-primary font-black uppercase tracking-[0.2em] text-[9px]">{selectedSession?.name}</p>
+                    <h2 className="text-xl font-black uppercase tracking-tight">{selectedSession?.name}</h2>
+                    <Badge className={cn(
+                      "h-6 px-3 font-black uppercase tracking-widest rounded-lg text-[8px]",
+                      selectedSession?.status === 'active' ? "bg-primary text-black" : "bg-white/5 text-white/40"
+                    )}>
+                      {selectedSession?.status === 'active' ? 'FAOL' : 'KUTILMOQDA'}
+                    </Badge>
                   </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Badge className={cn(
-                    "h-8 px-4 font-black uppercase tracking-widest rounded-lg text-[10px]",
-                    selectedSession?.status === 'active' ? "bg-primary text-black" : "bg-white/5 text-white/40"
-                  )}>
-                    {selectedSession?.status === 'active' ? 'FAOL' : 'KUTILMOQDA'}
-                  </Badge>
-                  <Button variant="ghost" size="icon" onClick={() => setIsSessionDetailOpen(false)} className="h-9 w-9 rounded-lg hover:bg-white/5 text-white/40">
-                    <X className="h-5 w-5" />
-                  </Button>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
-                <div className="bg-[#051111] border border-white/5 rounded-2xl p-4 space-y-3">
-                  <p className="text-[9px] font-black text-primary/40 uppercase tracking-widest">XIZMATLAR</p>
-                  <div className="space-y-2">
-                    {selectedSession?.services.map((svc, i) => (
-                      <div key={i} className="flex items-center justify-between p-2 rounded-lg bg-white/5">
-                        <span className="text-xs font-bold text-white/80">{svc}</span>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div className="space-y-4">
+                  <div className="bg-[#051111] border border-white/5 rounded-2xl p-4 space-y-3">
+                    <p className="text-[9px] font-black text-primary/40 uppercase tracking-widest">XIZMATLAR</p>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedSession?.services.map((svc, i) => (
+                        <span key={i} className="text-[10px] font-bold text-white/80 bg-white/5 px-2 py-1 rounded-md">{svc}</span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="bg-[#051111] border border-white/5 rounded-2xl p-4 space-y-4">
+                    <p className="text-[9px] font-black text-primary/40 uppercase tracking-widest">BAND QILISH VAQTI:</p>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <Label className="text-[8px] font-bold text-white/30 uppercase">DAN:</Label>
+                        <Input 
+                          type="time" 
+                          value={editTimes.start}
+                          onChange={(e) => setEditTimes({...editTimes, start: e.target.value})}
+                          className="h-9 bg-white/5 border-white/10 text-xs font-black text-primary"
+                        />
                       </div>
-                    ))}
+                      <div className="space-y-1">
+                        <Label className="text-[8px] font-bold text-white/30 uppercase">GACHA:</Label>
+                        <Input 
+                          type="time" 
+                          value={editTimes.end}
+                          onChange={(e) => setEditTimes({...editTimes, end: e.target.value})}
+                          className="h-9 bg-white/5 border-white/10 text-xs font-black text-primary"
+                        />
+                      </div>
+                    </div>
+                    <Button onClick={handleUpdateBookingTimes} variant="outline" className="w-full h-8 text-[9px] border-primary/20 text-primary hover:bg-primary hover:text-black font-black uppercase tracking-widest">
+                      SAQLASH
+                    </Button>
                   </div>
                 </div>
 
-                <div className="bg-[#051111] border border-white/5 rounded-2xl p-4 space-y-4">
-                  <div className="space-y-1">
-                    <p className="text-[9px] font-black text-primary/40 uppercase tracking-widest">BAND QILINGAN:</p>
-                    <p className="text-lg font-black text-white tracking-widest">{selectedSession?.startTime} - {selectedSession?.endTime}</p>
+                <div className="space-y-4">
+                  <div className="bg-[#051111] border border-white/5 rounded-2xl p-4 flex flex-col items-center justify-center text-center space-y-1">
+                    <p className="text-[10px] font-black text-primary uppercase tracking-widest">HISOBLANMOQDA:</p>
+                    <span className="text-3xl font-black text-white">
+                      {selectedSession ? (selectedSession.status === 'active' ? calculateSessionPrice(selectedSession) : 0).toLocaleString() : 0}
+                    </span>
+                    <span className="text-[9px] font-black text-white/30 uppercase tracking-widest">UZS</span>
                   </div>
-                  <Separator className="bg-white/5" />
-                  <div className="space-y-1">
-                    <p className="text-[9px] font-black text-primary/40 uppercase tracking-widest">KEYINGI:</p>
-                    <p className="text-lg font-black text-white/20 tracking-widest">--:-- - --:--</p>
-                  </div>
-                </div>
 
-                <div className="bg-[#051111] border border-white/5 rounded-2xl p-4 space-y-3">
-                  <div className="flex justify-between items-center">
-                    <span className="text-[9px] font-bold text-white/40 uppercase tracking-widest">Xizmat:</span>
-                    <span className="text-xs font-black text-white">{Number(selectedSession?.price).toLocaleString()}</span>
+                  <div className="grid grid-cols-2 gap-3 h-full">
+                    <Button 
+                      onClick={() => selectedSession && handleStartSession(selectedSession.id)}
+                      disabled={selectedSession?.status === 'active'}
+                      className="h-full bg-primary/5 border border-primary/20 text-primary font-black uppercase tracking-widest rounded-2xl hover:bg-primary hover:text-black transition-all flex flex-col items-center justify-center gap-1.5 py-4"
+                    >
+                      <PlayCircle className="h-6 w-6" />
+                      <span className="text-[10px]">VAQT YOQISH</span>
+                    </Button>
+                    <Button 
+                      onClick={() => selectedSession && handleStopSession(selectedSession.id)}
+                      className="h-full bg-destructive/5 border border-destructive/20 text-destructive font-black uppercase tracking-widest rounded-2xl hover:bg-destructive hover:text-white transition-all flex flex-col items-center justify-center gap-1.5 py-4"
+                    >
+                      <StopCircle className="h-6 w-6" />
+                      <span className="text-[10px]">YOPISH</span>
+                    </Button>
                   </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-[9px] font-bold text-white/40 uppercase tracking-widest">Maxsulot:</span>
-                    <span className="text-xs font-black text-white">0</span>
-                  </div>
-                  <Separator className="bg-white/5" />
-                  <div className="flex flex-col gap-1 pt-1">
-                    <span className="text-[9px] font-black text-primary uppercase tracking-widest">UMUMIY:</span>
-                    <span className="text-xl font-black text-primary">{Number(selectedSession?.price).toLocaleString()} UZS</span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <Button 
-                    onClick={() => selectedSession && handleStartSession(selectedSession.id)}
-                    disabled={selectedSession?.status === 'active'}
-                    className="h-full bg-primary/5 border border-primary/20 text-primary font-black uppercase tracking-widest rounded-2xl hover:bg-primary hover:text-black transition-all flex flex-col items-center justify-center gap-1.5 py-3"
-                  >
-                    <PlayCircle className="h-5 w-5" />
-                    <span className="text-[9px]">YOQISH</span>
-                  </Button>
-                  <Button 
-                    onClick={() => selectedSession && handleStopSession(selectedSession.id)}
-                    className="h-full bg-destructive/5 border border-destructive/20 text-destructive font-black uppercase tracking-widest rounded-2xl hover:bg-destructive hover:text-white transition-all flex flex-col items-center justify-center gap-1.5 py-3"
-                  >
-                    <StopCircle className="h-5 w-5" />
-                    <span className="text-[9px]">YOPISH</span>
-                  </Button>
-                  <Button 
-                    className="h-full bg-white/5 border border-white/10 text-white/40 font-black uppercase tracking-widest rounded-2xl hover:border-primary/40 hover:text-primary transition-all flex flex-col items-center justify-center gap-1.5 py-3"
-                  >
-                    <CalendarIcon className="h-5 w-5" />
-                    <span className="text-[9px]">BRON</span>
-                  </Button>
-                  <Button 
-                    className="h-full bg-white/5 border border-white/10 text-white/40 font-black uppercase tracking-widest rounded-2xl hover:border-destructive/40 hover:text-destructive transition-all flex flex-col items-center justify-center gap-1.5 py-3"
-                  >
-                    <Banknote className="h-5 w-5" />
-                    <span className="text-[9px]">QARZ</span>
-                  </Button>
                 </div>
               </div>
             </div>
@@ -643,7 +643,6 @@ export default function DashboardPage() {
         <Dialog open={isServiceModalOpen} onOpenChange={setIsServiceModalOpen}>
           <DialogContent className="bg-[#0a1f1f] border-white/5 text-white max-w-sm rounded-[28px] p-8 shadow-[0_0_50px_rgba(0,0,0,0.5)]">
             <DialogHeader className="space-y-2">
-              <div className="h-1 w-10 bg-primary/40 rounded-full" />
               <DialogTitle className="text-xl font-black uppercase tracking-tighter">YANGI XIZMAT</DialogTitle>
               <DialogDescription className="text-[10px] text-muted-foreground/60 font-medium uppercase tracking-widest">Hona va jihozlarni biriktiring.</DialogDescription>
             </DialogHeader>
@@ -679,7 +678,6 @@ export default function DashboardPage() {
         <Dialog open={isTariffModalOpen} onOpenChange={setIsTariffModalOpen}>
           <DialogContent className="bg-[#0a1f1f] border-white/5 text-white max-w-lg rounded-[28px] p-8 shadow-[0_0_50px_rgba(0,0,0,0.5)]">
             <DialogHeader className="space-y-2">
-              <div className="h-1 w-10 bg-primary/40 rounded-full" />
               <DialogTitle className="text-xl font-black uppercase tracking-tighter">YANGI TARIF</DialogTitle>
               <DialogDescription className="text-[10px] text-muted-foreground/60 font-medium uppercase tracking-widest">Narx paketlari asosida yarating.</DialogDescription>
             </DialogHeader>
@@ -694,7 +692,7 @@ export default function DashboardPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-primary/60">Narxi (UZS)</Label>
+                <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-primary/60">SOATLIK Narxi (UZS)</Label>
                 <Input 
                   type="number"
                   placeholder="M: 50000" 
@@ -704,7 +702,7 @@ export default function DashboardPage() {
                 />
               </div>
               <div className="space-y-3">
-                <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-primary/60">Xizmatlarni Tanlang</Label>
+                <Label className="text-[9px] font-black uppercase tracking-[0.2em] text-primary/60">Xizmatlarni Tanlang (Xona avtomatik aniqlanadi)</Label>
                 <div className="grid grid-cols-1 gap-2 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
                   {services.length === 0 ? (
                     <div className="py-6 text-center border border-white/5 rounded-xl bg-white/5">
