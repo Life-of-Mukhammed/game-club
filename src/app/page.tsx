@@ -1,48 +1,40 @@
 
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   Monitor, 
-  Package, 
   CreditCard, 
   Users, 
   BarChart3, 
   Settings, 
-  Bell, 
   LayoutDashboard,
-  LogOut,
   Gamepad2,
   Loader2,
   Database,
   Plus,
-  Box,
   PlusCircle,
   Receipt,
-  ChevronRight,
-  UserMinus,
-  Download,
-  Calendar as CalendarIcon,
-  RefreshCcw,
-  Wallet,
-  Clock,
-  Store,
-  BarChart,
-  Menu,
   ChevronLeft,
   ChevronRight as ChevronRightIcon,
-  Layers,
   Wrench,
-  Hash,
-  MapPin,
-  AlertTriangle,
-  Trash2,
   Key,
   Hourglass,
-  CheckCircle2,
   Check,
-  Zap
+  Zap,
+  Clock,
+  Calendar as CalendarIcon,
+  Wallet,
+  Menu,
+  X,
+  PlayCircle,
+  StopCircle,
+  History,
+  Trash2,
+  MoreVertical,
+  Banknote,
+  Coins
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -50,10 +42,10 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
+import { Separator } from '@/components/ui/separator';
 
 // Alohida soat komponenti
 const LiveClock = () => {
@@ -91,8 +83,9 @@ interface Tariff {
   price: string;
   roomNumbers: string[];
   services: string[];
-  startTime: string;
-  endTime: string;
+  startTime: string; // Initially "--:--"
+  endTime: string;   // Initially "--:--"
+  status: 'pending' | 'active' | 'finished';
 }
 
 export default function DashboardPage() {
@@ -119,6 +112,10 @@ export default function DashboardPage() {
     price: '',
     selectedRoomIds: [] as string[]
   });
+
+  // Seans detallari state
+  const [selectedSession, setSelectedSession] = useState<Tariff | null>(null);
+  const [isSessionDetailOpen, setIsSessionDetailOpen] = useState(false);
 
   useEffect(() => {
     const isLoggedIn = localStorage.getItem('isLoggedIn');
@@ -149,17 +146,9 @@ export default function DashboardPage() {
   const handleAddTariff = () => {
     if (!newTariff.name || !newTariff.price || newTariff.selectedRoomIds.length === 0) return;
 
-    // Tanlangan xonalardan barcha ma'lumotlarni yig'ish
     const selectedRooms = services.filter(s => newTariff.selectedRoomIds.includes(s.id));
     const roomNums = selectedRooms.map(r => r.roomNumber);
     const allServices = selectedRooms.flatMap(r => r.items);
-
-    const now = new Date();
-    const startTime = now.toLocaleString('uz-UZ', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
-    
-    // Simulyatsiya: Tugash vaqti 2 soatdan keyin
-    const end = new Date(now.getTime() + 2 * 60 * 60 * 1000);
-    const endTime = end.toLocaleString('uz-UZ', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
 
     const createdTariff: Tariff = {
       id: Math.random().toString(36).substr(2, 9),
@@ -167,14 +156,38 @@ export default function DashboardPage() {
       price: newTariff.price,
       roomNumbers: Array.from(new Set(roomNums)),
       services: allServices,
-      startTime,
-      endTime
+      startTime: "--:--",
+      endTime: "--:--",
+      status: 'pending'
     };
 
     setTariffs([...tariffs, createdTariff]);
     setNewTariff({ name: '', price: '', selectedRoomIds: [] });
     setIsTariffModalOpen(false);
-    toast({ title: "Tarif yaratildi!", description: "Kassa bo'limida seans faollashdi." });
+    toast({ title: "Tarif yaratildi!", description: "Kassa bo'limida yangi seans paydo bo'ldi." });
+  };
+
+  const handleStartSession = (sessionId: string) => {
+    const now = new Date();
+    const startStr = now.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+    const end = new Date(now.getTime() + 60 * 60 * 1000); // 1 soat default
+    const endStr = end.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
+
+    setTariffs(prev => prev.map(t => 
+      t.id === sessionId ? { ...t, startTime: startStr, endTime: endStr, status: 'active' } : t
+    ));
+    
+    if (selectedSession?.id === sessionId) {
+      setSelectedSession(prev => prev ? { ...prev, startTime: startStr, endTime: endStr, status: 'active' } : null);
+    }
+
+    toast({ title: "Vaqt yoqildi!", description: `Seans ${startStr} da boshlandi.` });
+  };
+
+  const handleStopSession = (sessionId: string) => {
+    setTariffs(prev => prev.filter(t => t.id !== sessionId));
+    setIsSessionDetailOpen(false);
+    toast({ title: "Seans yopildi", description: "To'lov muvaffaqiyatli yakunlandi." });
   };
 
   const menuItems = [
@@ -335,13 +348,23 @@ export default function DashboardPage() {
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                   {tariffs.map((tariff) => (
-                    <div key={tariff.id} className="bg-[#0a1f1f]/80 border border-white/5 rounded-[32px] p-8 space-y-6 hover:border-primary/30 transition-all shadow-2xl backdrop-blur-sm relative overflow-hidden group">
+                    <div 
+                      key={tariff.id} 
+                      onClick={() => {
+                        setSelectedSession(tariff);
+                        setIsSessionDetailOpen(true);
+                      }}
+                      className="bg-[#0a1f1f]/80 border border-white/5 rounded-[32px] p-8 space-y-6 hover:border-primary/30 transition-all shadow-2xl backdrop-blur-sm relative overflow-hidden group cursor-pointer"
+                    >
                       <div className="flex items-center justify-between border-b border-white/5 pb-5">
                          <div className="space-y-1">
                             <h3 className="text-2xl font-black text-white uppercase tracking-tight">XONA {tariff.roomNumbers.join(', ')}</h3>
                             <p className="text-[10px] font-black text-primary/60 uppercase tracking-widest">{tariff.name}</p>
                          </div>
-                         <div className="h-3 w-3 rounded-full bg-primary animate-pulse shadow-[0_0_15px_#00ffff]" />
+                         <div className={cn(
+                           "h-3 w-3 rounded-full transition-all duration-500",
+                           tariff.status === 'active' ? "bg-primary animate-pulse shadow-[0_0_15px_#00ffff]" : "bg-white/10"
+                         )} />
                       </div>
 
                       <div className="space-y-6">
@@ -359,21 +382,26 @@ export default function DashboardPage() {
                         <div className="space-y-4 text-[12px] font-bold text-muted-foreground/70 tracking-tight uppercase">
                            <div className="flex items-center gap-4">
                               <Clock className="h-4 w-4 text-primary/40" />
-                              <span>BOSHLANDI: <span className="text-white/80">{tariff.startTime.split(' ')[1]}</span></span>
+                              <span>BOSHLANDI: <span className="text-white/80">{tariff.startTime}</span></span>
                            </div>
                            <div className="flex items-center gap-4">
                               <CalendarIcon className="h-4 w-4 text-primary/40" />
-                              <span>TUGAYDI: <span className="text-white/80">{tariff.endTime.split(' ')[1]}</span></span>
+                              <span>TUGAYDI: <span className="text-white/80">{tariff.endTime}</span></span>
                            </div>
                            <div className="flex items-center gap-4 pt-4 border-t border-white/5">
                               <Hourglass className="h-4 w-4 text-primary/40" />
-                              <span className="text-primary font-black tracking-widest">QOLDI: 01:45:22</span>
+                              <span className="text-primary font-black tracking-widest">
+                                {tariff.status === 'active' ? "QOLDI: 00:59:22" : "KUTILMOQDA"}
+                              </span>
                            </div>
                         </div>
                       </div>
 
                       <div className="h-2 w-full bg-white/5 rounded-full overflow-hidden mt-6">
-                         <div className="h-full bg-primary w-1/3 shadow-[0_0_15px_#00ffff]" />
+                         <div className={cn(
+                           "h-full bg-primary shadow-[0_0_15px_#00ffff] transition-all duration-500",
+                           tariff.status === 'active' ? "w-1/3" : "w-0"
+                         )} />
                       </div>
                     </div>
                   ))}
@@ -473,7 +501,7 @@ export default function DashboardPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2 pt-4 border-t border-white/5">
-                        <MapPin className="h-4 w-4 text-primary/40" />
+                        <CalendarIcon className="h-4 w-4 text-primary/40" />
                         <span className="text-[10px] font-black text-white/60 uppercase tracking-widest">XONALAR: {t.roomNumbers.join(', ')}</span>
                       </div>
                     </div>
@@ -492,9 +520,9 @@ export default function DashboardPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10">
                 {[
-                  { label: 'Faol seanslar', value: tariffs.length.toString(), change: 'LIVE TRACKING', icon: Monitor },
+                  { label: 'Faol seanslar', value: tariffs.filter(t => t.status === 'active').length.toString(), change: 'LIVE TRACKING', icon: Monitor },
                   { label: 'Xonalar soni', value: services.length.toString(), change: 'STABLE CONNECTION', icon: Database },
-                  { label: 'Tariflar paketi', value: tariffs.length.toString(), change: 'PRICING UPDATED', icon: CreditCard },
+                  { label: 'Kutilayotgan', value: tariffs.filter(t => t.status === 'pending').length.toString(), change: 'UPCOMING SESSIONS', icon: History },
                 ].map((card, idx) => (
                   <div key={idx} className="bg-[#0a1a1a] border border-white/5 p-8 md:p-10 rounded-[32px] relative overflow-hidden group hover:border-primary/30 transition-all shadow-2xl">
                     <div className="flex justify-between items-start mb-8 md:mb-12">
@@ -532,7 +560,113 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* MODALLAR */}
+        {/* SEANS DETALLARI MODALI (Rasm asosida) */}
+        <Dialog open={isSessionDetailOpen} onOpenChange={setIsSessionDetailOpen}>
+          <DialogContent className="bg-[#0a1a1a] border-white/5 text-white max-w-6xl rounded-[40px] p-8 shadow-[0_0_100px_rgba(0,0,0,0.8)] overflow-hidden">
+            <div className="flex flex-col gap-10">
+              <div className="flex items-center justify-between border-b border-white/5 pb-8">
+                <div className="flex items-center gap-6">
+                  <div className="h-20 w-20 flex items-center justify-center rounded-[28px] bg-primary/5 border border-primary/20 shadow-[0_0_40px_rgba(0,255,255,0.1)]">
+                    <Key className="h-10 w-10 text-primary" />
+                  </div>
+                  <div className="space-y-2">
+                    <h2 className="text-4xl font-black uppercase tracking-tight">XONA {selectedSession?.roomNumbers.join(', ')}</h2>
+                    <p className="text-primary font-black uppercase tracking-[0.3em] text-xs">{selectedSession?.name}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <Badge className={cn(
+                    "h-10 px-6 font-black uppercase tracking-widest rounded-xl text-sm",
+                    selectedSession?.status === 'active' ? "bg-primary text-black" : "bg-white/5 text-white/40"
+                  )}>
+                    {selectedSession?.status === 'active' ? 'FAOL' : 'KUTILMOQDA'}
+                  </Badge>
+                  <Button variant="ghost" size="icon" onClick={() => setIsSessionDetailOpen(false)} className="h-12 w-12 rounded-xl hover:bg-white/5 text-white/40">
+                    <X className="h-6 w-6" />
+                  </Button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+                {/* 1. Xizmatlar ro'yxati */}
+                <div className="bg-[#051111] border border-white/5 rounded-3xl p-6 space-y-4">
+                  <p className="text-[10px] font-black text-primary/40 uppercase tracking-widest">BIRIKTIRILGAN XIZMATLAR</p>
+                  <div className="space-y-3">
+                    {selectedSession?.services.map((svc, i) => (
+                      <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-white/5">
+                        <span className="text-sm font-bold text-white/80">{svc}</span>
+                        <span className="text-[10px] font-black text-primary/60">50,000</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 2. Band qilish vaqtlari */}
+                <div className="bg-[#051111] border border-white/5 rounded-3xl p-6 space-y-6">
+                  <div className="space-y-2">
+                    <p className="text-[10px] font-black text-primary/40 uppercase tracking-widest">HOZIR BAND QILINGAN:</p>
+                    <p className="text-2xl font-black text-white tracking-widest">{selectedSession?.startTime} - {selectedSession?.endTime}</p>
+                  </div>
+                  <Separator className="bg-white/5" />
+                  <div className="space-y-2">
+                    <p className="text-[10px] font-black text-primary/40 uppercase tracking-widest">KEYINGI BRON QILGAN:</p>
+                    <p className="text-2xl font-black text-white/20 tracking-widest">--:-- - --:--</p>
+                  </div>
+                </div>
+
+                {/* 3. Moliyaviy blok */}
+                <div className="bg-[#051111] border border-white/5 rounded-3xl p-6 space-y-5">
+                  <div className="flex justify-between items-center">
+                    <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">Xizmat narxi:</span>
+                    <span className="text-sm font-black text-white">{Number(selectedSession?.price).toLocaleString()}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-[10px] font-bold text-white/40 uppercase tracking-widest">Maxsulot qiymati:</span>
+                    <span className="text-sm font-black text-white">0</span>
+                  </div>
+                  <Separator className="bg-white/5" />
+                  <div className="flex justify-between items-center pt-2">
+                    <span className="text-[10px] font-black text-primary uppercase tracking-widest">UMUMIY:</span>
+                    <span className="text-2xl font-black text-primary">{Number(selectedSession?.price).toLocaleString()} UZS</span>
+                  </div>
+                </div>
+
+                {/* 4. Amallar tugmalari */}
+                <div className="grid grid-cols-2 gap-4">
+                  <Button 
+                    onClick={() => selectedSession && handleStartSession(selectedSession.id)}
+                    disabled={selectedSession?.status === 'active'}
+                    className="h-full bg-primary/5 border border-primary/20 text-primary font-black uppercase tracking-widest rounded-2xl hover:bg-primary hover:text-black transition-all flex flex-col items-center justify-center gap-2 py-4"
+                  >
+                    <PlayCircle className="h-6 w-6" />
+                    <span className="text-[10px]">VAQT YOQISH</span>
+                  </Button>
+                  <Button 
+                    onClick={() => selectedSession && handleStopSession(selectedSession.id)}
+                    className="h-full bg-destructive/5 border border-destructive/20 text-destructive font-black uppercase tracking-widest rounded-2xl hover:bg-destructive hover:text-white transition-all flex flex-col items-center justify-center gap-2 py-4"
+                  >
+                    <StopCircle className="h-6 w-6" />
+                    <span className="text-[10px]">YOPISH</span>
+                  </Button>
+                  <Button 
+                    className="h-full bg-white/5 border border-white/10 text-white/40 font-black uppercase tracking-widest rounded-2xl hover:border-primary/40 hover:text-primary transition-all flex flex-col items-center justify-center gap-2 py-4"
+                  >
+                    <CalendarIcon className="h-6 w-6" />
+                    <span className="text-[10px]">BRON QILISH</span>
+                  </Button>
+                  <Button 
+                    className="h-full bg-white/5 border border-white/10 text-white/40 font-black uppercase tracking-widest rounded-2xl hover:border-destructive/40 hover:text-destructive transition-all flex flex-col items-center justify-center gap-2 py-4"
+                  >
+                    <Banknote className="h-6 w-6" />
+                    <span className="text-[10px]">QARZGA YOPISH</span>
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* MODALLAR (O'zgarmagan qismlar) */}
         <Dialog open={isServiceModalOpen} onOpenChange={setIsServiceModalOpen}>
           <DialogContent className="bg-[#0a1f1f] border-white/5 text-white max-w-md rounded-[40px] p-10 shadow-[0_0_100px_rgba(0,0,0,0.5)]">
             <DialogHeader className="space-y-4">
@@ -676,4 +810,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
