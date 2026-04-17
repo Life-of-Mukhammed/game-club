@@ -61,13 +61,9 @@ export default function DashboardPage() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
   
-  // Xizmatlar state
+  // Xizmatlar state - Bo'sh massiv
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
-  const [services, setServices] = useState<any[]>([
-    { id: 1, name: 'PS5 PRO, BILIARD, TENIS', spotNumber: '10' },
-    { id: 2, name: 'PS5 STANDARD', spotNumber: '05' },
-    { id: 3, name: 'PC VIP', spotNumber: '01' }
-  ]);
+  const [services, setServices] = useState<any[]>([]);
   const [newService, setNewService] = useState({ 
     name: '', 
     spotNumber: '' 
