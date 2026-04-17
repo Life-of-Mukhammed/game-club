@@ -177,6 +177,7 @@ export default function DashboardPage() {
 
   const menuItems = [
     { name: 'Asosiy', icon: LayoutDashboard },
+    { name: 'Kassa', icon: Wallet },
     { name: 'Kompyuterlar', icon: Monitor },
     { name: 'Xizmatlar', icon: Wrench },
     { name: 'Ombor va Bar', icon: Package },
@@ -326,6 +327,50 @@ export default function DashboardPage() {
 
         <div className="flex-1 overflow-auto p-4 md:p-10 relative">
           
+          {activeTab === 'Kassa' && (
+            <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 space-y-8 md:space-y-10">
+              <div className="flex flex-col md:flex-row justify-between items-start gap-4">
+                <div className="space-y-1.5">
+                  <h2 className="text-2xl md:text-4xl font-black text-white uppercase tracking-tight">Kassa</h2>
+                  <p className="text-xs md:text-sm text-[#444f4f] font-medium">Barcha moliyaviy operatsiyalar nazorati</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                {[
+                  { label: 'NAQD PUL', value: '0.00 UZS', icon: Wallet },
+                  { label: 'KARTA ORQALI', value: '0.00 UZS', icon: CreditCard },
+                  { label: 'KUNLIK JAMI', value: '0.00 UZS', icon: Receipt },
+                  { label: 'XARAJATLAR', value: '0.00 UZS', icon: Store },
+                ].map((card, idx) => (
+                  <div key={idx} className="bg-[#081414]/50 border border-white/5 p-5 md:p-7 rounded-[20px] md:rounded-[24px] space-y-3 md:space-y-4 group hover:border-primary/20 transition-all">
+                    <div className="h-9 w-9 md:h-10 md:w-10 flex items-center justify-center rounded-xl bg-primary/5 border border-primary/10">
+                      <card.icon className="h-4 w-4 md:h-5 md:w-5 text-primary opacity-60" />
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-[9px] md:text-[10px] font-black text-[#444f4f] uppercase tracking-[0.2em]">{card.label}</p>
+                      <h4 className="text-xl md:text-2xl font-black text-white">{card.value}</h4>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="relative rounded-[24px] md:rounded-[32px] border-2 border-dashed border-primary/10 min-h-[300px] md:h-[400px] flex flex-col items-center justify-center text-center bg-[#061414]/40 overflow-hidden">
+                <div className="relative z-10 space-y-6 md:space-y-8 flex flex-col items-center p-6">
+                  <div className="relative h-20 w-20 md:h-32 md:w-32 rounded-full border-2 border-primary/20 bg-[#081414] flex items-center justify-center shadow-2xl">
+                       <Receipt className="h-10 w-10 md:h-14 md:w-14 text-primary opacity-60" />
+                  </div>
+                  <div className="space-y-2 md:space-y-3">
+                    <h3 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight">Kassa tarixi bo'sh</h3>
+                    <p className="text-[11px] md:text-sm text-[#444f4f] font-medium max-w-xs mx-auto">
+                      Hozircha hech qanday tranzaksiya amalga oshirilmagan.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {activeTab === 'Xizmatlar' && (
             <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 space-y-8 md:space-y-10">
               <div className="flex flex-col md:flex-row justify-between items-start gap-4">
