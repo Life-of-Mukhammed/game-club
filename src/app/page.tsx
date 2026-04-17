@@ -31,7 +31,10 @@ import {
   BarChart,
   Menu,
   ChevronLeft,
-  ChevronRight as ChevronRightIcon
+  ChevronRight as ChevronRightIcon,
+  Layers,
+  Wrench,
+  Hash
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,6 +42,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -46,6 +51,9 @@ export default function DashboardPage() {
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
+  const [services, setServices] = useState<any[]>([]);
+  const [newService, setNewService] = useState({ name: '', spotNumber: '' });
 
   useEffect(() => {
     const isLoggedIn = localStorage.getItem('isLoggedIn');
@@ -61,9 +69,18 @@ export default function DashboardPage() {
     router.push('/login');
   };
 
+  const handleAddService = () => {
+    if (newService.name && newService.spotNumber) {
+      setServices([...services, { ...newService, id: Date.now() }]);
+      setNewService({ name: '', spotNumber: '' });
+      setIsServiceModalOpen(false);
+    }
+  };
+
   const menuItems = [
     { name: 'Asosiy', icon: LayoutDashboard },
     { name: 'Kompyuterlar', icon: Monitor },
+    { name: 'Xizmatlar', icon: Wrench },
     { name: 'Ombor va Bar', icon: Package },
     { name: 'Tariflar', icon: CreditCard },
     { name: 'Xodimlar', icon: Users },
@@ -97,7 +114,6 @@ export default function DashboardPage() {
             )}
           </div>
           
-          {/* Toggle Button for Desktop (Expanded) */}
           {!collapsed && (
             <button 
               onClick={() => setIsCollapsed(true)}
@@ -108,7 +124,6 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* Toggle Button for Desktop (Collapsed) */}
         {collapsed && (
           <button 
             onClick={() => setIsCollapsed(false)}
@@ -176,7 +191,6 @@ export default function DashboardPage() {
 
   return (
     <div className="flex h-screen bg-[#051111] text-white overflow-hidden font-body">
-      {/* Desktop Sidebar */}
       <aside className={cn(
         "hidden lg:flex shrink-0 bg-[#081414] border-r border-white/5 flex-col p-5 z-20 transition-all duration-300",
         isCollapsed ? "w-[88px]" : "w-[260px]"
@@ -184,12 +198,9 @@ export default function DashboardPage() {
         <SidebarContent collapsed={isCollapsed} />
       </aside>
 
-      {/* Main Content */}
       <main className="flex-1 flex flex-col relative bg-[#051111] overflow-hidden">
-        {/* Topbar */}
         <header className="h-16 border-b border-white/5 flex items-center justify-between px-4 md:px-8 bg-[#051111]/80 backdrop-blur-md z-10">
           <div className="flex items-center gap-3 md:gap-4 flex-1">
-            {/* Mobile Menu Trigger */}
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="lg:hidden text-primary">
@@ -224,9 +235,96 @@ export default function DashboardPage() {
           </div>
         </header>
 
-        {/* Content Area */}
         <div className="flex-1 overflow-auto p-4 md:p-10 relative">
           
+          {activeTab === 'Xizmatlar' && (
+            <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 space-y-8 md:space-y-10">
+              <div className="flex flex-col md:flex-row justify-between items-start gap-4">
+                <div className="space-y-1.5">
+                  <h2 className="text-2xl md:text-4xl font-black text-white uppercase tracking-tight">Xizmatlar</h2>
+                  <p className="text-xs md:text-sm text-[#444f4f] font-medium">Barcha xizmatlar va ularning joylashuvi</p>
+                </div>
+                
+                <Dialog open={isServiceModalOpen} onOpenChange={setIsServiceModalOpen}>
+                  <DialogTrigger asChild>
+                    <Button className="w-full md:w-auto bg-primary text-black font-black uppercase tracking-widest text-[10px] h-10 px-6 rounded-lg shadow-[0_0_20px_rgba(0,255,255,0.2)] hover:bg-primary/90 transition-all flex items-center justify-center gap-2">
+                      <Plus className="h-3.5 w-3.5 stroke-[3px]" /> Yangi xizmat
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="bg-[#081414] border-white/5 text-white max-w-[400px]">
+                    <DialogHeader>
+                      <DialogTitle className="text-lg font-black uppercase tracking-widest text-primary">Yangi xizmat qo'shish</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4 py-4">
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Xizmat nomi</Label>
+                        <div className="relative group">
+                          <Wrench className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/40 group-focus-within:text-primary transition-colors" />
+                          <Input 
+                            value={newService.name}
+                            onChange={(e) => setNewService({...newService, name: e.target.value})}
+                            placeholder="Masalan: PS5 Pro" 
+                            className="bg-[#051111] border-white/5 pl-10 focus:border-primary/30"
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Joy raqami</Label>
+                        <div className="relative group">
+                          <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/40 group-focus-within:text-primary transition-colors" />
+                          <Input 
+                            value={newService.spotNumber}
+                            onChange={(e) => setNewService({...newService, spotNumber: e.target.value})}
+                            placeholder="Masalan: 01" 
+                            className="bg-[#051111] border-white/5 pl-10 focus:border-primary/30"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                    <DialogFooter>
+                      <Button onClick={handleAddService} className="w-full bg-primary text-black font-black uppercase tracking-widest text-[10px] h-12 rounded-xl">
+                        QO'SHISH
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
+              </div>
+
+              {services.length === 0 ? (
+                <div className="relative rounded-[24px] md:rounded-[32px] border-2 border-dashed border-primary/10 min-h-[300px] md:h-[480px] flex flex-col items-center justify-center text-center bg-[#061414]/40 overflow-hidden">
+                  <div className="relative z-10 space-y-6 md:space-y-8 flex flex-col items-center p-6">
+                    <div className="relative h-20 w-20 md:h-32 md:w-32 rounded-full border-2 border-primary/20 bg-[#081414] flex items-center justify-center shadow-2xl">
+                         <Layers className="h-10 w-10 md:h-14 md:w-14 text-primary opacity-60" />
+                    </div>
+                    <div className="space-y-2 md:space-y-3">
+                      <h3 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight">Xizmatlar yo'q</h3>
+                      <p className="text-[11px] md:text-sm text-[#444f4f] font-medium max-w-xs mx-auto">
+                        Hali hech qanday xizmat qo'shilmagan.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {services.map((service) => (
+                    <div key={service.id} className="bg-[#081414]/50 border border-white/5 p-6 rounded-[24px] space-y-4 group hover:border-primary/30 transition-all">
+                      <div className="flex items-center justify-between">
+                        <div className="h-12 w-12 rounded-xl bg-primary/5 border border-primary/10 flex items-center justify-center">
+                          <Wrench className="h-6 w-6 text-primary" />
+                        </div>
+                        <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black">JOY: {service.spotNumber}</Badge>
+                      </div>
+                      <h4 className="text-xl font-black text-white uppercase">{service.name}</h4>
+                      <div className="pt-2 border-t border-white/5">
+                        <span className="text-[10px] font-black text-primary/40 uppercase tracking-widest">STATUS: FAOL</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {activeTab === 'Analitika' && (
             <div className="animate-in fade-in duration-500 space-y-6 md:space-y-8">
               <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
