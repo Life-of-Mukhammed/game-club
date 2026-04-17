@@ -116,19 +116,26 @@ export default function DashboardPage() {
   };
 
   const handleAddService = () => {
-    const validNames = newService.names.filter(n => n.trim() !== '');
-    if (validNames.length > 0 && newService.spotNumber) {
-      const newItems = validNames.map((name, index) => ({
+    // Barcha inputlardagi matnlarni yig'ish va vergul orqali ajratish
+    const allNamesRaw = newService.names.join(',');
+    const individualNames = allNamesRaw
+      .split(',')
+      .map(n => n.trim())
+      .filter(n => n !== '');
+
+    if (individualNames.length > 0 && newService.spotNumber) {
+      const newItems = individualNames.map((name, index) => ({
         id: Date.now() + index,
         name: name,
         spotNumber: newService.spotNumber
       }));
+      
       setServices([...services, ...newItems]);
       setNewService({ names: [''], spotNumber: '' });
       setIsServiceModalOpen(false);
       toast({
         title: "Muvaffaqiyatli!",
-        description: `${validNames.length} ta xizmat qo'shildi.`,
+        description: `${individualNames.length} ta xizmat qo'shildi.`,
       });
     }
   };
@@ -354,7 +361,7 @@ export default function DashboardPage() {
                     </DialogHeader>
                     <div className="space-y-5 py-4">
                       <div className="space-y-3">
-                        <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Xizmat nomi (Bir nechta qo'shish mumkin)</Label>
+                        <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Xizmat nomi (Vergul orqali bir nechtasini yozing)</Label>
                         <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1">
                           {newService.names.map((name, index) => (
                             <div key={index} className="flex gap-2 animate-in fade-in slide-in-from-top-1 duration-200">
@@ -363,7 +370,7 @@ export default function DashboardPage() {
                                 <Input 
                                   value={name}
                                   onChange={(e) => updateServiceName(index, e.target.value)}
-                                  placeholder="Masalan: PS5 Pro" 
+                                  placeholder="Masalan: PS4, Biliard, Tenis" 
                                   className="bg-[#051111] border-white/5 pl-10 focus:border-primary/30 h-10 text-xs"
                                 />
                               </div>
@@ -391,13 +398,13 @@ export default function DashboardPage() {
                         </div>
                       </div>
                       <div className="space-y-2">
-                        <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Xona (Joy) raqami</Label>
+                        <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Hona (Joy) raqami</Label>
                         <div className="relative group">
                           <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/40 group-focus-within:text-primary transition-colors" />
                           <Input 
                             value={newService.spotNumber}
                             onChange={(e) => setNewService({...newService, spotNumber: e.target.value})}
-                            placeholder="Masalan: 10" 
+                            placeholder="Masalan: 1" 
                             className="bg-[#051111] border-white/5 pl-10 focus:border-primary/30 h-10 text-xs"
                           />
                         </div>
@@ -434,7 +441,7 @@ export default function DashboardPage() {
                         <div className="h-12 w-12 rounded-xl bg-primary/5 border border-primary/10 flex items-center justify-center">
                           <Wrench className="h-6 w-6 text-primary" />
                         </div>
-                        <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black">XONA: {service.spotNumber}</Badge>
+                        <Badge className="bg-primary/10 text-primary border-primary/20 text-[10px] font-black">HONA: {service.spotNumber}</Badge>
                       </div>
                       <h4 className="text-xl font-black text-white uppercase">{service.name}</h4>
                       <div className="pt-2 border-t border-white/5">
@@ -509,7 +516,7 @@ export default function DashboardPage() {
                                   />
                                   <label htmlFor={`s-${s.id}`} className="flex-1 flex items-center justify-between cursor-pointer">
                                     <span className="text-xs font-bold text-white/90">{s.name}</span>
-                                    <Badge className="bg-primary/10 text-primary text-[9px] font-black uppercase">XONA: {s.spotNumber}</Badge>
+                                    <Badge className="bg-primary/10 text-primary text-[9px] font-black uppercase">HONA: {s.spotNumber}</Badge>
                                   </label>
                                 </div>
                               ))
@@ -520,16 +527,16 @@ export default function DashboardPage() {
                         {/* Xona ma'lumotlari haqida ogohlantirish */}
                         {spotsWithMultipleServices.length > 0 && (
                           <div className="space-y-3 animate-in fade-in slide-in-from-top-2 duration-300">
-                            <p className="text-[9px] font-black text-primary uppercase tracking-widest">Diqqat! Tanlangan xonalarda bir nechta xizmatlar bor:</p>
+                            <p className="text-[9px] font-black text-primary uppercase tracking-widest">Diqqat! Tanlangan honalarda bir nechta xizmatlar bor:</p>
                             <div className="space-y-2">
                               {spotsWithMultipleServices.map((item, i) => (
                                 <div key={i} className="p-3 bg-primary/5 border border-primary/20 rounded-xl flex items-start gap-3">
                                   <AlertTriangle className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                                   <div className="space-y-1">
-                                    <p className="text-[10px] text-white font-bold uppercase">XONA {item.spot}:</p>
+                                    <p className="text-[10px] text-white font-bold uppercase">HONA {item.spot}:</p>
                                     <p className="text-[9px] text-primary/70 font-medium leading-tight">
-                                      Bu xonada: {item.services.map(s => s.name).join(', ')} xizmatlari mavjud. 
-                                      Tarif ushbu xonadagi barcha xizmatlar uchun amal qiladi.
+                                      Bu honada: {item.services.map(s => s.name).join(', ')} xizmatlari mavjud. 
+                                      Tarif ushbu honadagi barcha xizmatlar uchun amal qiladi.
                                     </p>
                                   </div>
                                 </div>
@@ -555,19 +562,19 @@ export default function DashboardPage() {
                         </div>
 
                         <div className="space-y-4">
-                          <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Birlashtirilgan xona raqamlari</Label>
+                          <Label className="text-[10px] font-black uppercase text-muted-foreground/60">Birlashtirilgan hona raqamlari</Label>
                           <div className="flex flex-wrap gap-2">
                             {getSelectedSpotNumbers().map((spot, i) => (
                               <div key={i} className="px-4 py-2 bg-primary/10 border border-primary/30 rounded-lg flex items-center gap-2 shadow-[0_0_15px_rgba(0,255,255,0.1)]">
                                 <MapPin className="h-3.5 w-3.5 text-primary" />
-                                <span className="text-[11px] font-black text-white">XONA {spot}</span>
+                                <span className="text-[11px] font-black text-white">HONA {spot}</span>
                               </div>
                             ))}
                           </div>
                           <div className="p-4 bg-primary/5 rounded-xl border border-primary/10 flex items-start gap-3">
                             <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
                             <p className="text-[10px] text-primary/70 font-medium leading-relaxed uppercase tracking-wider">
-                              Ushbu tarif tanlangan xonalarda avtomatik faollashadi. Agar xonada bir nechta xizmat bo'lsa, tarif ularning har biri uchun ochiq bo'ladi.
+                              Ushbu tarif tanlangan honalarda avtomatik faollashadi. Agar honada bir nechta xizmat bo'lsa, tarif ularning har biri uchun ochiq bo'ladi.
                             </p>
                           </div>
                         </div>
@@ -606,7 +613,7 @@ export default function DashboardPage() {
                   <div className="text-center space-y-3 md:space-y-4 max-w-xs mb-8 md:mb-12 px-4">
                     <h2 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight">Tariflar mavjud emas</h2>
                     <p className="text-[11px] md:text-[13px] text-[#444f4f] font-medium leading-relaxed">
-                      Klubingiz xonalari uchun yangi narx rejalarini yarating.
+                      Klubingiz honalari uchun yangi narx rejalarini yarating.
                     </p>
                   </div>
                 </div>
@@ -622,14 +629,14 @@ export default function DashboardPage() {
                           <p className="text-primary text-xl font-black">{Number(t.price).toLocaleString()} UZS</p>
                        </div>
                        <div className="space-y-3 pt-4 border-t border-white/5">
-                          <p className="text-[10px] font-black text-[#444f4f] uppercase tracking-widest">BIRIKTIRILGAN XONALAR:</p>
+                          <p className="text-[10px] font-black text-[#444f4f] uppercase tracking-widest">BIRIKTIRILGAN HONALAR:</p>
                           <div className="flex flex-wrap gap-2">
                             {Array.from(new Set(t.selectedServices.map((sid: number) => {
                               const s = services.find(x => x.id === sid);
                               return s?.spotNumber;
                             }))).map((spot, i) => (
                               <Badge key={i} variant="outline" className="border-primary/20 bg-primary/5 text-[9px] font-bold text-primary px-3">
-                                XONA {spot}
+                                HONA {spot}
                               </Badge>
                             ))}
                           </div>
