@@ -41,7 +41,8 @@ import {
   Key,
   Hourglass,
   CheckCircle2,
-  Check
+  Check,
+  Zap
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -116,7 +117,7 @@ export default function DashboardPage() {
   const [newTariff, setNewTariff] = useState({
     name: '',
     price: '',
-    selectedServices: [] as string[]
+    selectedRoomIds: [] as string[]
   });
 
   useEffect(() => {
@@ -146,14 +147,12 @@ export default function DashboardPage() {
   };
 
   const handleAddTariff = () => {
-    if (!newTariff.name || !newTariff.price || newTariff.selectedServices.length === 0) return;
+    if (!newTariff.name || !newTariff.price || newTariff.selectedRoomIds.length === 0) return;
 
-    // Tanlangan xizmatlardan xona raqamlarini yig'ish
-    const roomNums = new Set<string>();
-    newTariff.selectedServices.forEach(svcName => {
-      const room = services.find(s => s.items.includes(svcName));
-      if (room) roomNums.add(room.roomNumber);
-    });
+    // Tanlangan xonalardan barcha ma'lumotlarni yig'ish
+    const selectedRooms = services.filter(s => newTariff.selectedRoomIds.includes(s.id));
+    const roomNums = selectedRooms.map(r => r.roomNumber);
+    const allServices = selectedRooms.flatMap(r => r.items);
 
     const now = new Date();
     const startTime = now.toLocaleString('uz-UZ', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -166,14 +165,14 @@ export default function DashboardPage() {
       id: Math.random().toString(36).substr(2, 9),
       name: newTariff.name,
       price: newTariff.price,
-      roomNumbers: Array.from(roomNums),
-      services: newTariff.selectedServices,
+      roomNumbers: Array.from(new Set(roomNums)),
+      services: allServices,
       startTime,
       endTime
     };
 
     setTariffs([...tariffs, createdTariff]);
-    setNewTariff({ name: '', price: '', selectedServices: [] });
+    setNewTariff({ name: '', price: '', selectedRoomIds: [] });
     setIsTariffModalOpen(false);
     toast({ title: "Tarif yaratildi!", description: "Kassa bo'limida seans faollashdi." });
   };
@@ -181,9 +180,7 @@ export default function DashboardPage() {
   const menuItems = [
     { name: 'Asosiy', icon: LayoutDashboard },
     { name: 'Kassa', icon: Wallet },
-    { name: 'Kompyuterlar', icon: Monitor },
     { name: 'Xizmatlar', icon: Wrench },
-    { name: 'Ombor va Bar', icon: Package },
     { name: 'Tariflar', icon: CreditCard },
     { name: 'Xodimlar', icon: Users },
     { name: 'Analitika', icon: BarChart3 },
@@ -573,11 +570,11 @@ export default function DashboardPage() {
         </Dialog>
 
         <Dialog open={isTariffModalOpen} onOpenChange={setIsTariffModalOpen}>
-          <DialogContent className="bg-[#0a1f1f] border-white/5 text-white max-w-lg rounded-[40px] p-10 shadow-[0_0_100px_rgba(0,0,0,0.5)]">
+          <DialogContent className="bg-[#0a1f1f] border-white/5 text-white max-w-xl rounded-[40px] p-10 shadow-[0_0_100px_rgba(0,0,0,0.5)]">
             <DialogHeader className="space-y-4">
               <div className="h-1 w-12 bg-primary/40 rounded-full" />
               <DialogTitle className="text-3xl font-black uppercase tracking-tighter">YANGI TARIF</DialogTitle>
-              <p className="text-xs text-muted-foreground/60 font-medium uppercase tracking-widest">Xizmatlar asosida narx belgilang.</p>
+              <p className="text-xs text-muted-foreground/60 font-medium uppercase tracking-widest">Xizmat paketlari asosida narx belgilang.</p>
             </DialogHeader>
             <div className="space-y-8 py-8">
               <div className="space-y-3">
@@ -600,37 +597,59 @@ export default function DashboardPage() {
                 />
               </div>
               <div className="space-y-4">
-                <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/60">Xizmatlarni Tanlang (Xona avtomatik aniqlanadi)</Label>
-                <div className="grid grid-cols-2 gap-4 max-h-[250px] overflow-y-auto pr-3 custom-scrollbar">
-                  {services.flatMap(room => room.items).map((svc, idx) => (
-                    <div 
-                      key={idx} 
-                      onClick={() => {
-                        const isSelected = newTariff.selectedServices.includes(svc);
-                        if (isSelected) {
-                          setNewTariff({...newTariff, selectedServices: newTariff.selectedServices.filter(s => s !== svc)});
-                        } else {
-                          setNewTariff({...newTariff, selectedServices: [...newTariff.selectedServices, svc]});
-                        }
-                      }}
-                      className={cn(
-                        "flex items-center justify-between p-4 rounded-2xl border transition-all cursor-pointer group",
-                        newTariff.selectedServices.includes(svc)
-                          ? "bg-primary/10 border-primary shadow-[0_0_20px_rgba(0,255,255,0.1)]" 
-                          : "bg-[#051111] border-white/5 hover:border-primary/30"
-                      )}
-                    >
-                      <div className="flex flex-col">
-                        <span className={cn("text-xs font-black uppercase tracking-tight", newTariff.selectedServices.includes(svc) ? "text-primary" : "text-white/80")}>
-                          {svc}
-                        </span>
-                        <span className="text-[8px] font-bold text-muted-foreground/40 uppercase">
-                          XONA: {services.find(r => r.items.includes(svc))?.roomNumber}
-                        </span>
-                      </div>
-                      {newTariff.selectedServices.includes(svc) && <Check className="h-4 w-4 text-primary" />}
+                <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/60">Xizmat Paketlarini Tanlang (Xona avtomatik aniqlanadi)</Label>
+                <div className="grid grid-cols-1 gap-3 max-h-[300px] overflow-y-auto pr-3 custom-scrollbar">
+                  {services.length === 0 ? (
+                    <div className="py-10 text-center border border-white/5 rounded-2xl bg-white/5">
+                      <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Hozircha xizmatlar qo'shilmagan</p>
                     </div>
-                  ))}
+                  ) : (
+                    services.map((room) => (
+                      <div 
+                        key={room.id} 
+                        onClick={() => {
+                          const isSelected = newTariff.selectedRoomIds.includes(room.id);
+                          if (isSelected) {
+                            setNewTariff({...newTariff, selectedRoomIds: newTariff.selectedRoomIds.filter(id => id !== room.id)});
+                          } else {
+                            setNewTariff({...newTariff, selectedRoomIds: [...newTariff.selectedRoomIds, room.id]});
+                          }
+                        }}
+                        className={cn(
+                          "flex items-center justify-between p-5 rounded-2xl border transition-all cursor-pointer group relative overflow-hidden",
+                          newTariff.selectedRoomIds.includes(room.id)
+                            ? "bg-primary/10 border-primary shadow-[0_0_25px_rgba(0,255,255,0.15)]" 
+                            : "bg-[#051111] border-white/5 hover:border-primary/30"
+                        )}
+                      >
+                        <div className="flex items-center gap-4 z-10">
+                          <div className={cn(
+                            "h-10 w-10 flex items-center justify-center rounded-xl border transition-colors",
+                            newTariff.selectedRoomIds.includes(room.id) ? "bg-primary/20 border-primary/40" : "bg-white/5 border-white/10"
+                          )}>
+                             <Zap className={cn("h-5 w-5", newTariff.selectedRoomIds.includes(room.id) ? "text-primary" : "text-muted-foreground/40")} />
+                          </div>
+                          <div className="flex flex-col">
+                            <span className={cn("text-sm font-black uppercase tracking-tight", newTariff.selectedRoomIds.includes(room.id) ? "text-primary" : "text-white/80")}>
+                              {room.items.join(', ')}
+                            </span>
+                            <span className="text-[9px] font-black text-muted-foreground/40 uppercase tracking-widest mt-0.5">
+                              XONA RAQAMI: {room.roomNumber}
+                            </span>
+                          </div>
+                        </div>
+                        {newTariff.selectedRoomIds.includes(room.id) && (
+                          <div className="h-6 w-6 rounded-full bg-primary flex items-center justify-center shadow-[0_0_15px_#00ffff] z-10 animate-in zoom-in-50 duration-200">
+                             <Check className="h-3.5 w-3.5 text-black font-black" />
+                          </div>
+                        )}
+                        <div className={cn(
+                          "absolute top-0 right-0 h-20 w-20 bg-primary/5 blur-[40px] transition-opacity",
+                          newTariff.selectedRoomIds.includes(room.id) ? "opacity-100" : "opacity-0"
+                        )} />
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
             </div>
