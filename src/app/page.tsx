@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -83,8 +82,8 @@ interface Tariff {
   price: string;
   roomNumbers: string[];
   services: string[];
-  startTime: string; // Initially "--:--"
-  endTime: string;   // Initially "--:--"
+  startTime: string;
+  endTime: string;
   status: 'pending' | 'active' | 'finished';
 }
 
@@ -545,7 +544,6 @@ export default function DashboardPage() {
             </div>
           )}
 
-          {/* Fallback */}
           {activeTab !== 'Kassa' && activeTab !== 'Asosiy' && activeTab !== 'Xizmatlar' && activeTab !== 'Tariflar' && (
             <div className="h-full flex flex-col items-center justify-center animate-in fade-in zoom-in-95 duration-700 py-20">
                <div className="relative h-56 w-56 rounded-[50px] bg-[#081414] border-2 border-primary/10 flex flex-col items-center justify-center shadow-[0_0_100px_rgba(0,255,255,0.05)] overflow-hidden mb-10">
@@ -560,10 +558,10 @@ export default function DashboardPage() {
           )}
         </div>
 
-        {/* SEANS DETALLARI MODALI (Rasm asosida) */}
+        {/* SEANS DETALLARI MODALI */}
         <Dialog open={isSessionDetailOpen} onOpenChange={setIsSessionDetailOpen}>
           <DialogContent className="bg-[#0a1a1a] border-white/5 text-white max-w-6xl rounded-[40px] p-8 shadow-[0_0_100px_rgba(0,0,0,0.8)] overflow-hidden">
-            <DialogHeader className="hidden">
+            <DialogHeader className="sr-only">
               <DialogTitle>Seans Tafsilotlari - Xona {selectedSession?.roomNumbers.join(', ')}</DialogTitle>
               <DialogDescription>Hozirgi seans holati va amallari</DialogDescription>
             </DialogHeader>
@@ -599,7 +597,6 @@ export default function DashboardPage() {
                     {selectedSession?.services.map((svc, i) => (
                       <div key={i} className="flex items-center justify-between p-3 rounded-xl bg-white/5">
                         <span className="text-sm font-bold text-white/80">{svc}</span>
-                        <span className="text-[10px] font-black text-primary/60">50,000</span>
                       </div>
                     ))}
                   </div>
@@ -670,7 +667,7 @@ export default function DashboardPage() {
           </DialogContent>
         </Dialog>
 
-        {/* MODALLAR (O'zgarmagan qismlar) */}
+        {/* XIZMAT QO'SHISH MODALI */}
         <Dialog open={isServiceModalOpen} onOpenChange={setIsServiceModalOpen}>
           <DialogContent className="bg-[#0a1f1f] border-white/5 text-white max-w-md rounded-[40px] p-10 shadow-[0_0_100px_rgba(0,0,0,0.5)]">
             <DialogHeader className="space-y-4">
@@ -707,6 +704,7 @@ export default function DashboardPage() {
           </DialogContent>
         </Dialog>
 
+        {/* TARIF QO'SHISH MODALI */}
         <Dialog open={isTariffModalOpen} onOpenChange={setIsTariffModalOpen}>
           <DialogContent className="bg-[#0a1f1f] border-white/5 text-white max-w-xl rounded-[40px] p-10 shadow-[0_0_100px_rgba(0,0,0,0.5)]">
             <DialogHeader className="space-y-4">
@@ -735,7 +733,7 @@ export default function DashboardPage() {
                 />
               </div>
               <div className="space-y-4">
-                <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/60">Xizmat Paketlarini Tanlang (Xona avtomatik aniqlanadi)</Label>
+                <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-primary/60">Xizmatlarni Tanlang (Xona avtomatik aniqlanadi)</Label>
                 <div className="grid grid-cols-1 gap-3 max-h-[300px] overflow-y-auto pr-3 custom-scrollbar">
                   {services.length === 0 ? (
                     <div className="py-10 text-center border border-white/5 rounded-2xl bg-white/5">
