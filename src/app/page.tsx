@@ -38,7 +38,9 @@ import {
   MapPin,
   AlertTriangle,
   Trash2,
-  Key
+  Key,
+  Hourglass,
+  CheckCircle2
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -51,7 +53,7 @@ import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 
-// Alohida soat komponenti
+// Alohida soat komponenti (Sahifa yangilanishini kamaytirish uchun)
 const LiveClock = () => {
   const [time, setTime] = useState<string>('');
 
@@ -75,6 +77,21 @@ const LiveClock = () => {
   );
 };
 
+interface ServiceRoom {
+  id: string;
+  roomNumber: string;
+  items: string[];
+}
+
+interface Tariff {
+  id: string;
+  name: string;
+  price: string;
+  roomNumbers: string[];
+  startTime: string;
+  endTime: string;
+}
+
 export default function DashboardPage() {
   const router = useRouter();
   const { toast } = useToast();
@@ -85,19 +102,19 @@ export default function DashboardPage() {
   
   // Xizmatlar state
   const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
-  const [services, setServices] = useState<any[]>([]);
+  const [services, setServices] = useState<ServiceRoom[]>([]);
   const [newService, setNewService] = useState({ 
-    name: '', 
-    spotNumber: '' 
+    names: '', 
+    roomNumber: '' 
   });
 
   // Tariflar state
   const [isTariffModalOpen, setIsTariffModalOpen] = useState(false);
-  const [tariffs, setTariffs] = useState<any[]>([]);
+  const [tariffs, setTariffs] = useState<Tariff[]>([]);
   const [newTariff, setNewTariff] = useState({
     name: '',
     price: '',
-    selectedServices: [] as number[]
+    selectedRooms: [] as string[]
   });
 
   useEffect(() => {
@@ -112,6 +129,42 @@ export default function DashboardPage() {
   const handleLogout = () => {
     localStorage.removeItem('isLoggedIn');
     router.push('/login');
+  };
+
+  const handleAddService = () => {
+    if (!newService.names || !newService.roomNumber) return;
+    
+    // Vergul bilan ajratilgan nomlarni tozalash
+    const itemsList = newService.names.split(',').map(s => s.trim()).filter(Boolean);
+    
+    const newRoom: ServiceRoom = {
+      id: Math.random().toString(36).substr(2, 9),
+      roomNumber: newService.roomNumber,
+      items: itemsList
+    };
+
+    setServices([...services, newRoom]);
+    setNewService({ names: '', roomNumber: '' });
+    setIsServiceModalOpen(false);
+    toast({ title: "Muvaffaqiyatli!", description: `${newService.roomNumber}-hona xizmatlari qo'shildi.` });
+  };
+
+  const handleAddTariff = () => {
+    if (!newTariff.name || !newTariff.price || newTariff.selectedRooms.length === 0) return;
+
+    const createdTariff: Tariff = {
+      id: Math.random().toString(36).substr(2, 9),
+      name: newTariff.name,
+      price: newTariff.price,
+      roomNumbers: newTariff.selectedRooms,
+      startTime: '--/--/---- --:--',
+      endTime: '--/--/---- --:--'
+    };
+
+    setTariffs([...tariffs, createdTariff]);
+    setNewTariff({ name: '', price: '', selectedRooms: [] });
+    setIsTariffModalOpen(false);
+    toast({ title: "Tarif yaratildi!", description: "Kassa bo'limida ko'rishingiz mumkin." });
   };
 
   const menuItems = [
@@ -151,21 +204,19 @@ export default function DashboardPage() {
               </div>
             )}
           </div>
-          
           {!collapsed && (
             <button 
               onClick={() => setIsCollapsed(true)}
-              className="hidden lg:flex h-7 w-7 items-center justify-center rounded-lg bg-white/5 border border-white/10 text-[#444f4f] hover:text-primary hover:border-primary/30 transition-all animate-in fade-in duration-500"
+              className="hidden lg:flex h-7 w-7 items-center justify-center rounded-lg bg-white/5 border border-white/10 text-[#444f4f] hover:text-primary hover:border-primary/30 transition-all"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
           )}
         </div>
-
         {collapsed && (
           <button 
             onClick={() => setIsCollapsed(false)}
-            className="hidden lg:flex h-8 w-8 mt-4 items-center justify-center rounded-lg bg-white/5 border border-white/10 text-[#444f4f] hover:text-primary hover:border-primary/30 transition-all animate-in zoom-in duration-300"
+            className="hidden lg:flex h-8 w-8 mt-4 items-center justify-center rounded-lg bg-white/5 border border-white/10 text-[#444f4f] hover:text-primary hover:border-primary/30 transition-all"
           >
             <ChevronRightIcon className="h-4 w-4" />
           </button>
@@ -180,7 +231,6 @@ export default function DashboardPage() {
               setActiveTab(item.name);
               setIsMobileMenuOpen(false);
             }}
-            title={collapsed ? item.name : ""}
             className={cn(
               "w-full flex items-center rounded-xl transition-all duration-200 group relative overflow-hidden",
               collapsed ? "justify-center p-3" : "gap-3.5 px-4 py-3",
@@ -204,24 +254,16 @@ export default function DashboardPage() {
         <div className={cn("bg-[#0a1a1a]/50 border border-white/5 rounded-2xl flex items-center transition-all duration-300", collapsed ? "p-1.5 justify-center" : "p-3 justify-between group")}>
           <div className="flex items-center gap-3">
             <Avatar className="h-10 w-10 border-2 border-primary/20 p-0.5 shrink-0">
-              <AvatarImage src="https://picsum.photos/seed/admin/100/100" className="rounded-full" />
+              <AvatarImage src="https://picsum.photos/seed/admin/100/100" />
               <AvatarFallback className="bg-primary/10 text-primary font-black">AD</AvatarFallback>
             </Avatar>
             {!collapsed && (
               <div className="flex flex-col min-w-0 animate-in fade-in duration-300">
-                <span className="text-xs font-black text-white truncate">Administrator</span>
-                <span className="text-[10px] text-primary/60 font-bold uppercase truncate">Sessiya: 04:20:12</span>
+                <span className="text-xs font-black text-white truncate">Admin</span>
+                <span className="text-[10px] text-primary/60 font-bold uppercase truncate">Online</span>
               </div>
             )}
           </div>
-          {!collapsed && (
-            <button 
-              onClick={handleLogout}
-              className="p-1.5 text-[#444f4f] hover:text-primary transition-colors animate-in fade-in duration-300"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
-          )}
         </div>
       </div>
     </div>
@@ -249,17 +291,12 @@ export default function DashboardPage() {
                 <SidebarContent />
               </SheetContent>
             </Sheet>
-
             <h1 className="text-sm md:text-xl font-black uppercase tracking-tight truncate">{activeTab}</h1>
             <Badge className="bg-primary/10 text-primary border-primary/20 text-[8px] md:text-[9px] font-black uppercase px-2 py-0.5 flex items-center gap-1.5 whitespace-nowrap">
               <div className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" /> LIVE
             </Badge>
           </div>
-
           <div className="flex items-center gap-2 md:gap-3">
-            <button className="h-9 w-9 md:h-10 md:w-10 flex items-center justify-center rounded-xl bg-[#081414] border border-white/5 text-[#444f4f] hover:text-primary transition-colors">
-              <Bell className="h-4 w-4" />
-            </button>
             <LiveClock />
           </div>
         </header>
@@ -267,44 +304,164 @@ export default function DashboardPage() {
         <div className="flex-1 overflow-auto p-4 md:p-10 relative">
           
           {activeTab === 'Kassa' && (
-            <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 space-y-8 md:space-y-10 h-full">
+            <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 space-y-8 h-full">
               <div className="space-y-1.5">
                 <h2 className="text-2xl md:text-5xl font-black text-white uppercase tracking-tight">KASSA</h2>
-                <p className="text-xs md:text-sm text-[#444f4f] font-medium">Barcha moliyaviy operatsiyalar nazorati</p>
+                <p className="text-xs md:text-sm text-[#444f4f] font-medium">Faol seanslar va tariflar nazorati</p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-                {[
-                  { label: 'NAQD PUL', value: '0.00 UZS', icon: Wallet },
-                  { label: 'KARTA ORQALI', value: '0.00 UZS', icon: CreditCard },
-                  { label: 'KUNLIK JAMI', value: '0.00 UZS', icon: Receipt },
-                  { label: 'XARAJATLAR', value: '0.00 UZS', icon: Store },
-                ].map((card, idx) => (
-                  <div key={idx} className="bg-[#0a1515] border border-white/5 p-8 rounded-[32px] space-y-4 group hover:border-primary/20 transition-all flex flex-col items-center justify-center text-center">
-                    <div className="h-12 w-12 flex items-center justify-center rounded-xl bg-primary/5 border border-primary/10">
-                      <card.icon className="h-6 w-6 text-primary opacity-60" />
+              {tariffs.length === 0 ? (
+                <div className="relative rounded-[40px] border-2 border-dashed border-primary/5 min-h-[400px] flex flex-col items-center justify-center text-center bg-[#061414]/40">
+                  <div className="space-y-6 flex flex-col items-center">
+                    <div className="h-24 w-24 rounded-full border-2 border-primary/10 bg-[#0a1515] flex items-center justify-center">
+                         <Receipt className="h-10 w-10 text-primary opacity-40" />
                     </div>
-                    <div className="space-y-1">
-                      <p className="text-[10px] font-black text-[#444f4f] uppercase tracking-[0.2em]">{card.label}</p>
-                      <h4 className="text-2xl font-black text-white">{card.value}</h4>
+                    <div className="space-y-2">
+                      <h3 className="text-2xl font-black text-white uppercase tracking-tight">KASSA BO'SH</h3>
+                      <p className="text-sm text-[#444f4f] font-medium max-w-[280px] mx-auto leading-relaxed">
+                        Hozircha hech qanday tarif seansi faollashtirilmagan. Tariflar bo'limidan seans yarating.
+                      </p>
                     </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="relative rounded-[40px] border-2 border-dashed border-primary/5 min-h-[400px] flex flex-col items-center justify-center text-center bg-[#061414]/40">
-                <div className="space-y-6 flex flex-col items-center">
-                  <div className="h-24 w-24 rounded-full border-2 border-primary/10 bg-[#0a1515] flex items-center justify-center">
-                       <Receipt className="h-10 w-10 text-primary opacity-40" />
-                  </div>
-                  <div className="space-y-2">
-                    <h3 className="text-2xl font-black text-white uppercase tracking-tight">KASSA TARIXI BO'SH</h3>
-                    <p className="text-sm text-[#444f4f] font-medium max-w-[280px] mx-auto">
-                      Hozircha hech qanday tranzaksiya amalga oshirilmagan.
-                    </p>
                   </div>
                 </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                  {tariffs.map((tariff) => (
+                    <div key={tariff.id} className="bg-[#0a1f1f]/80 border border-white/5 rounded-3xl p-7 space-y-6 hover:border-primary/30 transition-all shadow-2xl backdrop-blur-sm relative overflow-hidden group">
+                      <div className="flex items-center justify-between border-b border-white/5 pb-4">
+                         <h3 className="text-2xl font-black text-white uppercase tracking-tight">Xona {tariff.roomNumbers[0] || '1'}</h3>
+                         <div className="h-3 w-3 rounded-full bg-primary animate-pulse shadow-[0_0_15px_#00ffff]" />
+                      </div>
+
+                      <div className="space-y-5">
+                        <div className="p-3 rounded-2xl bg-primary/5 border border-primary/10">
+                          <p className="text-primary font-black text-base uppercase tracking-tight">
+                            {tariff.name} ( {tariff.price.toLocaleString()} )
+                          </p>
+                        </div>
+
+                        <div className="space-y-3.5 text-[12px] font-bold text-muted-foreground/70 tracking-tight uppercase">
+                           <div className="flex items-center gap-3">
+                              <Clock className="h-4 w-4 text-primary/40" />
+                              <span>Boshlanish vaqti: {tariff.startTime}</span>
+                           </div>
+                           <div className="flex items-center gap-3">
+                              <CalendarIcon className="h-4 w-4 text-primary/40" />
+                              <span>Tugash vaqti: {tariff.endTime}</span>
+                           </div>
+                           <div className="flex items-center gap-3">
+                              <Hourglass className="h-4 w-4 text-primary/40" />
+                              <span>Tugashiga --:--:-- qoldi</span>
+                           </div>
+                           <div className="flex items-center gap-3 pt-2 border-t border-white/5">
+                              <RefreshCcw className="h-4 w-4 text-primary/40" />
+                              <span>Keyingi bron vaqti: --/--/---- --:--</span>
+                           </div>
+                        </div>
+                      </div>
+
+                      <div className="h-1.5 w-full bg-white/5 rounded-full overflow-hidden mt-4">
+                         <div className="h-full bg-primary w-1/4 shadow-[0_0_15px_#00ffff]" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'Xizmatlar' && (
+            <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 space-y-8">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1.5">
+                  <h2 className="text-2xl md:text-5xl font-black text-white uppercase tracking-tight">XIZMATLAR</h2>
+                  <p className="text-xs md:text-sm text-[#444f4f] font-medium">Xonalarni boshqarish va xizmatlarni biriktirish</p>
+                </div>
+                <Button 
+                  onClick={() => setIsServiceModalOpen(true)}
+                  className="h-14 bg-primary text-black font-black uppercase tracking-widest rounded-2xl shadow-[0_0_30px_rgba(0,255,255,0.4)] hover:bg-primary/90 transition-all flex items-center gap-3 px-8"
+                >
+                  <Plus className="h-5 w-5" /> XIZMAT QO'SHISH
+                </Button>
               </div>
+
+              {services.length === 0 ? (
+                <div className="border border-dashed border-white/10 rounded-[40px] min-h-[400px] flex flex-col items-center justify-center text-center p-12">
+                   <Wrench className="h-16 w-16 text-primary opacity-20 mb-6" />
+                   <h3 className="text-xl font-black text-white uppercase">Hozircha xizmatlar yo'q</h3>
+                   <p className="text-sm text-[#444f4f] font-medium mt-2 max-w-sm">Yangi xona va xizmatlarni qo'shish uchun yuqoridagi tugmani bosing.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {services.map((room) => (
+                    <div key={room.id} className="bg-[#0a1515] border border-white/5 p-8 rounded-[32px] space-y-5 hover:border-primary/20 transition-all shadow-xl group">
+                      <div className="flex items-center justify-between border-b border-white/5 pb-4">
+                        <div className="flex items-center gap-3">
+                           <div className="h-10 w-10 flex items-center justify-center rounded-xl bg-primary/5 border border-primary/20">
+                             <Key className="h-5 w-5 text-primary" />
+                           </div>
+                           <h4 className="text-xl font-black text-white">XONA {room.roomNumber}</h4>
+                        </div>
+                        <button onClick={() => setServices(services.filter(s => s.id !== room.id))} className="text-destructive/40 hover:text-destructive transition-colors">
+                          <Trash2 className="h-5 w-5" />
+                        </button>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {room.items.map((item, i) => (
+                          <Badge key={i} className="bg-primary/5 text-primary border-primary/20 px-3 py-1 text-[10px] font-black uppercase tracking-widest">
+                            {item}
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'Tariflar' && (
+            <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 space-y-8">
+              <div className="flex items-center justify-between">
+                <div className="space-y-1.5">
+                  <h2 className="text-2xl md:text-5xl font-black text-white uppercase tracking-tight">TARIFLAR</h2>
+                  <p className="text-xs md:text-sm text-[#444f4f] font-medium">Xizmatlar uchun narxlarni belgilash</p>
+                </div>
+                <Button 
+                  onClick={() => setIsTariffModalOpen(true)}
+                  className="h-14 bg-primary text-black font-black uppercase tracking-widest rounded-2xl shadow-[0_0_30px_rgba(0,255,255,0.4)] hover:bg-primary/90 transition-all flex items-center gap-3 px-8"
+                >
+                  <PlusCircle className="h-5 w-5" /> YANGI TARIF
+                </Button>
+              </div>
+
+              {tariffs.length === 0 ? (
+                <div className="border border-dashed border-white/10 rounded-[40px] min-h-[400px] flex flex-col items-center justify-center text-center p-12">
+                   <CreditCard className="h-16 w-16 text-primary opacity-20 mb-6" />
+                   <h3 className="text-xl font-black text-white uppercase">Tariflar bo'sh</h3>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {tariffs.map((t) => (
+                    <div key={t.id} className="bg-[#0a1515] border border-white/5 p-8 rounded-[32px] space-y-6 hover:border-primary/20 transition-all shadow-xl group">
+                      <div className="space-y-1">
+                        <h4 className="text-2xl font-black text-white uppercase tracking-tight">{t.name}</h4>
+                        <p className="text-primary font-black text-xl">{t.price.toLocaleString()} UZS</p>
+                      </div>
+                      <div className="space-y-2">
+                        <p className="text-[10px] font-black text-[#444f4f] uppercase tracking-widest">BIRIKTIRILGAN HONALAR:</p>
+                        <div className="flex flex-wrap gap-2">
+                          {t.roomNumbers.map((num, i) => (
+                            <Badge key={i} variant="outline" className="border-primary/30 text-primary text-[10px] font-bold">
+                              XONA {num}
+                            </Badge>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -317,9 +474,9 @@ export default function DashboardPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8">
                 {[
-                  { label: 'Faol kompyuterlar', value: '0', change: '~ 0% o\'sish', icon: Monitor },
-                  { label: 'Bugungi tushum', value: '0 so\'m', change: '→ Barqaror', icon: Database },
-                  { label: 'Yangi mijozlar', value: '0', change: '~ 0% o\'sish', icon: Users },
+                  { label: 'Faol seanslar', value: tariffs.length.toString(), change: 'LIVE', icon: Monitor },
+                  { label: 'Xizmatlar (Xonalar)', value: services.length.toString(), change: 'Barqaror', icon: Database },
+                  { label: 'Tariflar soni', value: tariffs.length.toString(), change: 'Yangilandi', icon: CreditCard },
                 ].map((card, idx) => (
                   <div key={idx} className="bg-[#0a1a1a] border border-white/5 p-6 md:p-8 rounded-[24px] md:rounded-[32px] relative overflow-hidden group hover:border-primary/30 transition-all">
                     <div className="flex justify-between items-start mb-6 md:mb-8">
@@ -332,35 +489,20 @@ export default function DashboardPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 text-[8px] md:text-[10px] font-black text-[#444f4f] uppercase tracking-widest">
-                      <div className="h-1.5 w-1.5 rounded-full bg-[#444f4f]" />
+                      <div className="h-1.5 w-1.5 rounded-full bg-primary" />
                       {card.change}
                     </div>
                   </div>
                 ))}
               </div>
-
-              <div className="border border-dashed border-white/10 rounded-[24px] md:rounded-[40px] min-h-[350px] md:h-[450px] flex flex-col items-center justify-center text-center p-6 md:p-12 bg-gradient-to-b from-transparent to-[#0a1a1a]/40">
-                <div className="relative mb-6 md:mb-10 h-24 w-24 md:h-32 md:w-32 rounded-[24px] md:rounded-[32px] bg-[#081414] border border-white/5 flex items-center justify-center shadow-2xl">
-                  <Database className="h-10 w-10 md:h-14 md:w-14 text-primary opacity-40" />
-                </div>
-                <div className="space-y-3 md:space-y-4 mb-8 md:mb-12">
-                  <h4 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight">Hozircha ma'lumotlar yo'q</h4>
-                  <p className="text-xs md:text-sm text-[#444f4f] font-medium max-md:mx-auto leading-relaxed">
-                    Tizim ishga tushganda bu yerda statistika paydo bo'ladi.
-                  </p>
-                </div>
-                <Button className="h-12 md:h-14 px-8 md:px-10 bg-primary text-black font-black uppercase tracking-widest rounded-xl md:rounded-2xl shadow-[0_0_30px_rgba(0,240,255,0.2)] hover:bg-primary/90 transition-all text-[10px] md:text-xs">
-                  Tizimni sozlash
-                </Button>
-              </div>
             </div>
           )}
 
-          {/* Qolgan tablar (Kompyuterlar, Xizmatlar va h.k.) placeholder sifatida qolishi mumkin */}
-          {activeTab !== 'Kassa' && activeTab !== 'Asosiy' && (
+          {/* Fallback for other tabs */}
+          {activeTab !== 'Kassa' && activeTab !== 'Asosiy' && activeTab !== 'Xizmatlar' && activeTab !== 'Tariflar' && (
             <div className="h-full flex flex-col items-center justify-center animate-in fade-in zoom-in-95 duration-700 py-10">
-               <div className="relative h-48 w-48 md:h-64 md:w-64 rounded-[40px] bg-[#081414] border border-primary/10 flex flex-col items-center justify-center shadow-2xl overflow-hidden mb-8 md:mb-12">
-                 <Database className="h-16 w-16 md:h-24 md:w-24 text-primary opacity-20" />
+               <div className="relative h-48 w-48 rounded-[40px] bg-[#081414] border border-primary/10 flex flex-col items-center justify-center shadow-2xl overflow-hidden mb-8">
+                 <Database className="h-16 w-16 text-primary opacity-20" />
                </div>
                <h2 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight">{activeTab} bo'limi bo'sh</h2>
                <p className="text-xs md:text-sm text-[#444f4f] font-medium leading-relaxed mt-2">
@@ -368,22 +510,105 @@ export default function DashboardPage() {
                </p>
             </div>
           )}
-
-          {/* Floating Action Button - Rasmdagi kabi */}
-          <button className="fixed bottom-6 right-6 md:bottom-12 md:right-12 h-14 w-14 md:h-16 md:w-16 bg-primary rounded-[20px] flex items-center justify-center text-black shadow-[0_0_40px_rgba(0,255,255,0.4)] hover:scale-110 active:scale-95 transition-all z-30">
-            <Plus className="h-6 w-6 md:h-8 md:w-8 stroke-[4px]" />
-          </button>
         </div>
+
+        {/* MODALLAR */}
+        <Dialog open={isServiceModalOpen} onOpenChange={setIsServiceModalOpen}>
+          <DialogContent className="bg-[#0a1f1f] border-white/5 text-white max-w-md rounded-[32px] p-8 shadow-2xl">
+            <DialogHeader className="space-y-3">
+              <DialogTitle className="text-2xl font-black uppercase tracking-tight">Yangi Xizmat</DialogTitle>
+              <p className="text-xs text-muted-foreground/60 font-medium">Bitta hona uchun bir nechta xizmatlarni kiritishingiz mumkin.</p>
+            </DialogHeader>
+            <div className="space-y-6 py-6">
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-primary/60">Xizmat Nomlari (vergul bilan)</Label>
+                <Input 
+                  placeholder="PS5, Biliard, Tenis" 
+                  value={newService.names}
+                  onChange={(e) => setNewService({...newService, names: e.target.value})}
+                  className="h-14 bg-[#051111] border-white/5 rounded-2xl focus:border-primary/40 focus:ring-1 focus:ring-primary/20 font-bold"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-primary/60">Hona Raqami</Label>
+                <Input 
+                  type="number"
+                  placeholder="1" 
+                  value={newService.roomNumber}
+                  onChange={(e) => setNewService({...newService, roomNumber: e.target.value})}
+                  className="h-14 bg-[#051111] border-white/5 rounded-2xl focus:border-primary/40 focus:ring-1 focus:ring-primary/20 font-bold"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button onClick={handleAddService} className="w-full h-14 bg-primary text-black font-black uppercase tracking-widest rounded-2xl shadow-[0_0_30px_rgba(0,255,255,0.4)] hover:bg-primary/90">
+                QO'SHISH
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={isTariffModalOpen} onOpenChange={setIsTariffModalOpen}>
+          <DialogContent className="bg-[#0a1f1f] border-white/5 text-white max-w-lg rounded-[32px] p-8 shadow-2xl">
+            <DialogHeader className="space-y-3">
+              <DialogTitle className="text-2xl font-black uppercase tracking-tight">Yangi Tarif</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-6 py-6">
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-primary/60">Tarif Nomi</Label>
+                <Input 
+                  placeholder="VIP Seans" 
+                  value={newTariff.name}
+                  onChange={(e) => setNewTariff({...newTariff, name: e.target.value})}
+                  className="h-14 bg-[#051111] border-white/5 rounded-2xl font-bold"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-primary/60">Narxi (UZS)</Label>
+                <Input 
+                  type="number"
+                  placeholder="50000" 
+                  value={newTariff.price}
+                  onChange={(e) => setNewTariff({...newTariff, price: e.target.value})}
+                  className="h-14 bg-[#051111] border-white/5 rounded-2xl font-bold"
+                />
+              </div>
+              <div className="space-y-3">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-primary/60">Honalar Tanlash</Label>
+                <div className="grid grid-cols-2 gap-3 max-h-[200px] overflow-y-auto pr-2 custom-scrollbar">
+                  {services.map((room) => (
+                    <div key={room.id} className="flex items-center space-x-3 bg-[#051111] p-4 rounded-2xl border border-white/5 hover:border-primary/20 transition-all cursor-pointer">
+                      <Checkbox 
+                        id={room.id} 
+                        checked={newTariff.selectedRooms.includes(room.roomNumber)}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setNewTariff({...newTariff, selectedRooms: [...newTariff.selectedRooms, room.roomNumber]});
+                          } else {
+                            setNewTariff({...newTariff, selectedRooms: newTariff.selectedRooms.filter(r => r !== room.roomNumber)});
+                          }
+                        }}
+                        className="border-primary/40 data-[state=checked]:bg-primary"
+                      />
+                      <Label htmlFor={room.id} className="text-xs font-black uppercase tracking-tight cursor-pointer">Xona {room.roomNumber}</Label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button onClick={handleAddTariff} className="w-full h-14 bg-primary text-black font-black uppercase tracking-widest rounded-2xl shadow-[0_0_30px_rgba(0,255,255,0.4)] hover:bg-primary/90">
+                TARIFNI YARATISH
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
 
         <footer className="h-12 md:h-14 border-t border-white/5 flex items-center justify-between px-4 md:px-8 bg-[#051111] z-10 shrink-0">
           <div className="flex items-center gap-4 md:gap-8">
              <div className="flex items-center gap-2">
-                <div className="h-1.5 w-1.5 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981]" />
-                <span className="text-[7px] md:text-[9px] font-black text-[#444f4f] uppercase tracking-widest">Server: Online</span>
-             </div>
-             <div className="hidden sm:flex items-center gap-2">
-                <div className="h-1.5 w-1.5 rounded-full bg-[#10b981] shadow-[0_0_8px_#10b981]" />
-                <span className="text-[7px] md:text-[9px] font-black text-[#444f4f] uppercase tracking-widest">Lokal: Barqaror</span>
+                <div className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_#00ffff]" />
+                <span className="text-[7px] md:text-[9px] font-black text-[#444f4f] uppercase tracking-widest">Kivo Hub Cloud</span>
              </div>
           </div>
           <div className="text-[7px] md:text-[9px] font-black text-[#444f4f] uppercase tracking-widest hover:text-primary cursor-pointer transition-colors truncate">
