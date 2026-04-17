@@ -42,7 +42,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { Separator } from '@/components/ui/separator';
@@ -563,6 +563,10 @@ export default function DashboardPage() {
         {/* SEANS DETALLARI MODALI (Rasm asosida) */}
         <Dialog open={isSessionDetailOpen} onOpenChange={setIsSessionDetailOpen}>
           <DialogContent className="bg-[#0a1a1a] border-white/5 text-white max-w-6xl rounded-[40px] p-8 shadow-[0_0_100px_rgba(0,0,0,0.8)] overflow-hidden">
+            <DialogHeader className="hidden">
+              <DialogTitle>Seans Tafsilotlari - Xona {selectedSession?.roomNumbers.join(', ')}</DialogTitle>
+              <DialogDescription>Hozirgi seans holati va amallari</DialogDescription>
+            </DialogHeader>
             <div className="flex flex-col gap-10">
               <div className="flex items-center justify-between border-b border-white/5 pb-8">
                 <div className="flex items-center gap-6">
@@ -672,7 +676,7 @@ export default function DashboardPage() {
             <DialogHeader className="space-y-4">
               <div className="h-1 w-12 bg-primary/40 rounded-full" />
               <DialogTitle className="text-3xl font-black uppercase tracking-tighter">YANGI XIZMAT</DialogTitle>
-              <p className="text-xs text-muted-foreground/60 font-medium uppercase tracking-widest">Hona va xizmatlarni biriktiring.</p>
+              <DialogDescription className="text-xs text-muted-foreground/60 font-medium uppercase tracking-widest">Hona va xizmatlarni biriktiring.</DialogDescription>
             </DialogHeader>
             <div className="space-y-8 py-8">
               <div className="space-y-3">
@@ -708,7 +712,7 @@ export default function DashboardPage() {
             <DialogHeader className="space-y-4">
               <div className="h-1 w-12 bg-primary/40 rounded-full" />
               <DialogTitle className="text-3xl font-black uppercase tracking-tighter">YANGI TARIF</DialogTitle>
-              <p className="text-xs text-muted-foreground/60 font-medium uppercase tracking-widest">Xizmat paketlari asosida narx belgilang.</p>
+              <DialogDescription className="text-xs text-muted-foreground/60 font-medium uppercase tracking-widest">Xizmat paketlari asosida narx belgilang.</DialogDescription>
             </DialogHeader>
             <div className="space-y-8 py-8">
               <div className="space-y-3">
