@@ -17,7 +17,8 @@ import {
   Menu,
   Bell,
   ShoppingCart,
-  Banknote
+  Banknote,
+  Database
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -57,7 +58,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const menuItems = [
     { name: 'Asosiy', icon: LayoutDashboard, href: '/asosiy' },
     { name: 'Kassa', icon: Wallet, href: '/kassa' },
-    { name: 'Savdo paneli', icon: ShoppingCart, href: '/savdo' },
+    { name: 'Savdo', icon: ShoppingCart, href: '/savdo' },
+    { name: 'Kompyuterlar', icon: Monitor, href: '/kompyuterlar' },
+    { name: 'Ombor', icon: Database, href: '/ombor' },
     { name: 'Xizmatlar', icon: Wrench, href: '/xizmatlar' },
     { name: 'Tariflar', icon: CreditCard, href: '/tariflar' },
     { name: 'Moliya', icon: Banknote, href: '/moliya' },
@@ -152,9 +155,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="bg-[#081414] border-white/5 p-4 w-[220px]">
-                <SheetHeader className="sr-only">
-                  <SheetTitle>Navigatsiya menyusi</SheetTitle>
-                  <SheetDescription>Kivo Hub boshqaruv paneli navigatsiyasi</SheetDescription>
+                <SheetHeader>
+                  <SheetTitle className="sr-only">Navigatsiya menyusi</SheetTitle>
+                  <SheetDescription className="sr-only">Kivo Hub boshqaruv paneli navigatsiyasi</SheetDescription>
                 </SheetHeader>
                 <SidebarContent />
               </SheetContent>
