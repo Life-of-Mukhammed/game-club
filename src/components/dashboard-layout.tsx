@@ -23,6 +23,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
+import { KivoLogo } from '@/components/ui/logo';
 
 const LiveClock = () => {
   const [time, setTime] = useState<string>('');
@@ -138,7 +139,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         <SidebarContent collapsed={isCollapsed} />
       </aside>
 
-      <main className="flex-1 flex flex-col relative bg-[#051111] overflow-hidden">
+      <main className="flex-1 flex-col relative bg-[#051111] overflow-hidden flex">
         <header className="h-14 border-b border-white/5 flex items-center justify-between px-6 bg-[#051111]/80 backdrop-blur-xl z-10">
           <div className="flex items-center gap-3">
             <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
@@ -161,6 +162,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             <Badge className="bg-primary/5 text-primary border-primary/10 text-[8px] font-black uppercase px-2 py-0.5 flex items-center gap-1.5 shadow-[0_0_10px_rgba(0,255,255,0.05)]">
               <div className="h-1 w-1 rounded-full bg-primary animate-pulse shadow-[0_0_5px_#00ffff]" /> SECURE
             </Badge>
+          </div>
+
+          <div className="hidden md:flex flex-1 items-center justify-center opacity-60 hover:opacity-100 transition-opacity">
+            <KivoLogo className="scale-[0.65]" />
           </div>
           
           <div className="flex items-center gap-4">
