@@ -22,7 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 
 const LiveClock = () => {
   const [time, setTime] = useState<string>('');
@@ -164,6 +164,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="bg-[#081414] border-white/5 p-4 w-[220px]">
+                <SheetHeader className="sr-only">
+                  <SheetTitle>Navigatsiya menyusi</SheetTitle>
+                  <SheetDescription>Kivo Hub boshqaruv paneli navigatsiyasi</SheetDescription>
+                </SheetHeader>
                 <SidebarContent />
               </SheetContent>
             </Sheet>

@@ -19,10 +19,7 @@ export default function AsosiyPage() {
   return (
     <DashboardLayout>
       <div className="animate-in fade-in duration-500 space-y-8">
-        <div className="space-y-1.5">
-          <h2 className="text-xl font-black text-white uppercase tracking-tight">BOSH BASHQARUV</h2>
-          <p className="text-[10px] text-[#667070] font-medium uppercase tracking-[0.3em]">Tizim holati va umumiy statistika</p>
-        </div>
+       
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           {stats.map((card, idx) => (

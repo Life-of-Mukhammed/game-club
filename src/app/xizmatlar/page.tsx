@@ -36,10 +36,7 @@ export default function XizmatlarPage() {
   return (
     <DashboardLayout>
       <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 space-y-6">
-        <div className="space-y-1.5">
-          <h2 className="text-xl font-black text-white uppercase tracking-tight">XIZMATLAR VA XONALAR</h2>
-          <p className="text-[10px] text-[#667070] font-medium uppercase tracking-[0.3em]">Xona va qurilmalarni boshqarish</p>
-        </div>
+       
 
         {services.length === 0 ? (
           <div className="relative rounded-[32px] border border-dashed border-primary/10 min-h-[400px] flex flex-col items-center justify-center text-center bg-[#061414]/20 backdrop-blur-sm">

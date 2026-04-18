@@ -48,10 +48,7 @@ export default function TariflarPage() {
   return (
     <DashboardLayout>
       <div className="animate-in fade-in slide-in-from-bottom-2 duration-500 space-y-6">
-        <div className="space-y-1.5">
-          <h2 className="text-xl font-black text-white uppercase tracking-tight">TARIFLAR</h2>
-          <p className="text-[10px] text-[#667070] font-medium uppercase tracking-[0.3em]">Narx paketlari va vaqt seanslari</p>
-        </div>
+       
 
         {tariffs.length === 0 ? (
           <div className="relative rounded-[32px] border border-dashed border-primary/10 min-h-[400px] flex flex-col items-center justify-center text-center bg-[#061414]/20 backdrop-blur-sm">
