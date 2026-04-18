@@ -56,24 +56,10 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const [sales, setSales] = useState<SaleRecord[]>([]);
   const [isCheckingAuth, setIsCheckingAuth] = useState(true);
 
-  // Load initial data from localStorage (except sales for temporary static behavior)
+  // Ma'lumotlarni saqlash funksiyasi olib tashlandi (Statik rejim)
   useEffect(() => {
-    const savedServices = localStorage.getItem('kivo_services');
-    const savedTariffs = localStorage.getItem('kivo_tariffs');
-
-    if (savedServices) setServices(JSON.parse(savedServices));
-    if (savedTariffs) setTariffs(JSON.parse(savedTariffs));
-    
     setIsCheckingAuth(false);
   }, []);
-
-  // Persist data whenever it changes (Sales excluded as per request)
-  useEffect(() => {
-    if (!isCheckingAuth) {
-      localStorage.setItem('kivo_services', JSON.stringify(services));
-      localStorage.setItem('kivo_tariffs', JSON.stringify(tariffs));
-    }
-  }, [services, tariffs, isCheckingAuth]);
 
   const addSale = (sale: SaleRecord) => {
     setSales(prev => [sale, ...prev]);
