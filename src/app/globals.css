@@ -44,3 +44,34 @@
 .input-focus-glow:focus-within {
   box-shadow: 0 0 20px hsla(180, 100%, 50%, 0.1);
 }
+
+.custom-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.custom-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-sidebar::-webkit-scrollbar-thumb {
+  background: hsla(180, 100%, 50%, 0.1);
+  border-radius: 10px;
+}
+
+.custom-sidebar::-webkit-scrollbar-thumb:hover {
+  background: hsla(180, 100%, 50%, 0.3);
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.custom-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: hsla(180, 100%, 50%, 0.1) transparent;
+}

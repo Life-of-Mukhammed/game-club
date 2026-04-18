@@ -69,8 +69,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   ];
 
   const SidebarContent = () => (
-    <div className="flex flex-col h-full">
-      <div className="flex flex-col mb-6 px-2">
+    <div className="flex flex-col h-full overflow-hidden">
+      <div className="flex flex-col mb-6 px-2 shrink-0">
         <div className="flex items-center justify-between w-full">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 shrink-0 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/20 shadow-[0_0_15px_rgba(0,255,255,0.1)]">
@@ -84,7 +84,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      <nav className="flex-1 space-y-1.5 mt-4">
+      <nav className="flex-1 space-y-1.5 overflow-y-auto pr-2 custom-sidebar scrollbar-hide hover:scrollbar-default transition-all">
         {menuItems.map((item) => {
           const isActive = pathname === item.href;
           return (
@@ -109,7 +109,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         })}
       </nav>
 
-      <div className="mt-auto space-y-3">
+      <div className="mt-auto space-y-3 shrink-0 pt-4">
         <button className="w-full flex items-center rounded-xl text-[#667070] hover:text-white hover:bg-white/5 transition-all gap-3.5 px-4 py-3">
           <Settings className="h-4.5 w-4.5 shrink-0" />
           <span className="text-[13px] font-bold">Sozlamalar</span>
