@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { 
   PieChart, 
@@ -102,7 +103,6 @@ export default function MoliyaPage() {
   const filteredSales = useMemo(() => {
     return sales.filter(sale => {
       const matchesRoom = appliedFilters.room === 'BARCHA XONALAR' || sale.room.includes(appliedFilters.room);
-      // Bu yerda qo'shimcha mantiq qo'shish mumkin (sana yoki to'lov turi bo'yicha)
       return matchesRoom;
     });
   }, [sales, appliedFilters]);
