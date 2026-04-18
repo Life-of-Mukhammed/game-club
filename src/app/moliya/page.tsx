@@ -12,7 +12,8 @@ import {
   Wallet, 
   TrendingUp,
   PieChart as PieIcon,
-  ChevronDown
+  ChevronDown,
+  Filter
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,10 +23,15 @@ import {
   Pie, 
   Cell, 
   ResponsiveContainer, 
-  Tooltip as RechartsTooltip,
-  Sector
+  Tooltip as RechartsTooltip
 } from 'recharts';
 import { cn } from '@/lib/utils';
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from '@/components/ui/dropdown-menu';
 
 const COLORS = ['#00ffff', '#00cccc', '#009999', '#006666', '#ff4444'];
 
@@ -82,17 +88,35 @@ const RoomFinanceCard = ({ room, data }: { room: string, data: any }) => (
 export default function MoliyaPage() {
   const { sales, isCheckingAuth } = useDashboard();
   
-  // Moliyaviy hisob-kitoblar
+  // Filtrlash state-lari
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+  const [selectedRoom, setSelectedRoom] = useState('BARCHA XONALAR');
+  const [selectedType, setSelectedType] = useState('BARCHASI');
+  const [appliedFilters, setAppliedFilters] = useState({
+    room: 'BARCHA XONALAR',
+    type: 'BARCHASI'
+  });
+
+  // Filtrlangan savdolar
+  const filteredSales = useMemo(() => {
+    return sales.filter(sale => {
+      const matchesRoom = appliedFilters.room === 'BARCHA XONALAR' || sale.room.includes(appliedFilters.room);
+      // Bu yerda qo'shimcha mantiq qo'shish mumkin (sana yoki to'lov turi bo'yicha)
+      return matchesRoom;
+    });
+  }, [sales, appliedFilters]);
+
+  // Moliyaviy hisob-kitoblar (filtrlangan ma'lumotlar asosida)
   const stats = useMemo(() => {
-    const totalRevenue = sales.reduce((acc, curr) => acc + curr.total, 0);
-    const totalService = sales.reduce((acc, curr) => acc + curr.serviceCost, 0);
-    const totalProducts = sales.reduce((acc, curr) => acc + curr.products, 0);
-    const totalDebt = sales.reduce((acc, curr) => acc + curr.debt, 0);
-    const totalPaid = sales.reduce((acc, curr) => acc + curr.paid, 0);
+    const totalRevenue = filteredSales.reduce((acc, curr) => acc + curr.total, 0);
+    const totalService = filteredSales.reduce((acc, curr) => acc + curr.serviceCost, 0);
+    const totalProducts = filteredSales.reduce((acc, curr) => acc + curr.products, 0);
+    const totalDebt = filteredSales.reduce((acc, curr) => acc + curr.debt, 0);
+    const totalPaid = filteredSales.reduce((acc, curr) => acc + curr.paid, 0);
     
-    // Xona bo'yicha guruhlash
     const roomStats: Record<string, any> = {};
-    sales.forEach(sale => {
+    filteredSales.forEach(sale => {
       if (!roomStats[sale.room]) {
         roomStats[sale.room] = { savdo: 0, xizmat: 0, paid: 0, cash: 0, terminal: 0, click: 0 };
       }
@@ -104,13 +128,12 @@ export default function MoliyaPage() {
       roomStats[sale.room].click += sale.click;
     });
 
-    // To'lov usullari (Grafik uchun)
     const paymentMethods = [
-      { name: 'Naqd', value: sales.reduce((acc, curr) => acc + curr.cash, 0) },
-      { name: 'Terminal', value: sales.reduce((acc, curr) => acc + curr.terminal, 0) },
-      { name: 'Click', value: sales.reduce((acc, curr) => acc + curr.click, 0) },
-      { name: 'Payme', value: sales.reduce((acc, curr) => acc + curr.payme, 0) },
-      { name: 'Qarz', value: sales.reduce((acc, curr) => acc + curr.debt, 0) },
+      { name: 'Naqd', value: filteredSales.reduce((acc, curr) => acc + curr.cash, 0) },
+      { name: 'Terminal', value: filteredSales.reduce((acc, curr) => acc + curr.terminal, 0) },
+      { name: 'Click', value: filteredSales.reduce((acc, curr) => acc + curr.click, 0) },
+      { name: 'Payme', value: filteredSales.reduce((acc, curr) => acc + curr.payme, 0) },
+      { name: 'Qarz', value: filteredSales.reduce((acc, curr) => acc + curr.debt, 0) },
     ].filter(m => m.value > 0);
 
     return {
@@ -122,38 +145,99 @@ export default function MoliyaPage() {
       roomStats,
       paymentMethods
     };
-  }, [sales]);
+  }, [filteredSales]);
+
+  const handleSearch = () => {
+    setAppliedFilters({
+      room: selectedRoom,
+      type: selectedType
+    });
+  };
 
   if (isCheckingAuth) return null;
+
+  const roomOptions = ['BARCHA XONALAR', ...new Set(sales.map(s => s.room))];
 
   return (
     <DashboardLayout>
       <div className="animate-in fade-in duration-500 space-y-6">
         
-        {/* Filtrlar paneli */}
-        <div className="flex flex-wrap items-center gap-3 bg-[#0a1a1a]/40 p-3 rounded-2xl border border-white/5 backdrop-blur-sm">
-          <div className="flex items-center gap-2 bg-[#051111] border border-white/5 rounded-xl px-3 h-10">
-            <CalendarIcon className="h-3.5 w-3.5 text-primary/40" />
-            <input type="text" defaultValue="18/03/2026 00:00" className="bg-transparent border-none text-[10px] font-bold text-white focus:ring-0 w-28" />
+        {/* Rasmda ko'rsatilgan Filtrlar paneli */}
+        <div className="bg-[#0a1a1a]/40 p-6 rounded-3xl border border-white/5 backdrop-blur-sm space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="space-y-2">
+               <Label className="text-[8px] font-black text-white/20 uppercase tracking-[0.2em] ml-1">Boshlanish sanasi</Label>
+               <div className="flex items-center gap-2 bg-[#051111] border border-white/5 rounded-xl px-3 h-12">
+                <CalendarIcon className="h-4 w-4 text-primary/40" />
+                <input 
+                  type="date" 
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  className="bg-transparent border-none text-[11px] font-bold text-white focus:ring-0 w-full appearance-none" 
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+               <Label className="text-[8px] font-black text-white/20 uppercase tracking-[0.2em] ml-1">Tugash sanasi</Label>
+               <div className="flex items-center gap-2 bg-[#051111] border border-white/5 rounded-xl px-3 h-12">
+                <CalendarIcon className="h-4 w-4 text-primary/40" />
+                <input 
+                  type="date" 
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                  className="bg-transparent border-none text-[11px] font-bold text-white focus:ring-0 w-full appearance-none" 
+                />
+              </div>
+            </div>
+            
+            <div className="space-y-2">
+              <Label className="text-[8px] font-black text-white/20 uppercase tracking-[0.2em] ml-1">Xonani tanlang</Label>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" className="w-full h-12 bg-[#051111] border-white/5 text-[10px] font-black text-white/60 uppercase justify-between px-4 rounded-xl hover:bg-[#081818] hover:text-white">
+                    {selectedRoom} <ChevronDown className="h-4 w-4 text-white/20" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="bg-[#0a1a1a] border-white/10 text-white min-w-[200px] rounded-xl p-1 shadow-2xl backdrop-blur-xl">
+                  {roomOptions.map((room) => (
+                    <DropdownMenuItem key={room} onClick={() => setSelectedRoom(room)} className="text-[9px] font-black uppercase tracking-widest py-3 px-4 focus:bg-primary/10 focus:text-primary rounded-lg cursor-pointer">
+                      {room}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-[8px] font-black text-white/20 uppercase tracking-[0.2em] ml-1">To'lov turi</Label>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" className="w-full h-12 bg-[#051111] border-white/5 text-[10px] font-black text-white/60 uppercase justify-between px-4 rounded-xl hover:bg-[#081818] hover:text-white">
+                    {selectedType} <ChevronDown className="h-4 w-4 text-white/20" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="bg-[#0a1a1a] border-white/10 text-white min-w-[200px] rounded-xl p-1 shadow-2xl backdrop-blur-xl">
+                  {['BARCHASI', 'NAQD', 'TERMINAL', 'CLICK', 'QARZ'].map((type) => (
+                    <DropdownMenuItem key={type} onClick={() => setSelectedType(type)} className="text-[9px] font-black uppercase tracking-widest py-3 px-4 focus:bg-primary/10 focus:text-primary rounded-lg cursor-pointer">
+                      {type}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
           </div>
-          <div className="flex items-center gap-2 bg-[#051111] border border-white/5 rounded-xl px-3 h-10">
-            <CalendarIcon className="h-3.5 w-3.5 text-primary/40" />
-            <input type="text" defaultValue="18/04/2026 23:59" className="bg-transparent border-none text-[10px] font-bold text-white focus:ring-0 w-28" />
+
+          <div className="flex justify-start pt-2">
+            <Button 
+              onClick={handleSearch}
+              className="h-12 bg-primary text-black font-black uppercase tracking-[0.2em] text-[11px] px-10 rounded-xl shadow-[0_10px_30px_rgba(0,255,255,0.3)] hover:bg-primary/90 transition-all active:scale-95 flex items-center gap-2"
+            >
+              <Search className="h-4 w-4" /> QIDIRISH
+            </Button>
           </div>
-          <div className="flex items-center justify-between gap-2 bg-[#051111] border border-white/5 rounded-xl px-3 h-10 min-w-[140px]">
-            <span className="text-[10px] font-bold text-white/40 uppercase">Tanlang</span>
-            <ChevronDown className="h-3.5 w-3.5 text-white/20" />
-          </div>
-          <div className="flex items-center justify-between gap-2 bg-[#051111] border border-white/5 rounded-xl px-3 h-10 min-w-[140px]">
-            <span className="text-[10px] font-bold text-white/40 uppercase">Tanlang</span>
-            <ChevronDown className="h-3.5 w-3.5 text-white/20" />
-          </div>
-          <Button className="h-10 bg-primary text-black font-black uppercase tracking-widest text-[10px] px-6 rounded-xl shadow-[0_5px_15px_rgba(0,255,255,0.2)]">
-            QIDIRISH
-          </Button>
         </div>
 
-        {/* Asosiy ko'rsatkichlar (2 qator) */}
+        {/* Moliyaviy ko'rsatkichlar */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           <FinanceCard title="Jami savdo xarajatlari" value={`${stats.totalRevenue.toLocaleString()} UZS`} icon={DollarSign} />
           <FinanceCard title="Savdo qilingan" value={`${stats.totalProducts.toLocaleString()} UZS`} icon={TrendingUp} />
@@ -164,7 +248,7 @@ export default function MoliyaPage() {
             title="Ko'rsatilgan xizmat soati va olingan summasi" 
             value={`${stats.totalService.toLocaleString()} UZS`} 
             icon={Clock}
-            subValue="03:22"
+            subValue="HISOBOT"
           />
           <FinanceCard title="Qaytarilgan mahsulotlar" value="0 UZS" icon={ArrowRightLeft} />
           <FinanceCard title="Qarzlar" value={`${stats.totalDebt.toLocaleString()} UZS`} icon={Wallet} />
@@ -190,13 +274,13 @@ export default function MoliyaPage() {
 
           <div className="space-y-4">
             <h2 className="text-[10px] font-black text-white/40 uppercase tracking-[0.3em] pl-1">Sotuv uslubi</h2>
-            <Card className="bg-[#0a1f1f]/60 border-white/5 shadow-xl backdrop-blur-md h-[380px] flex flex-col">
+            <Card className="bg-[#0a1f1f]/60 border-white/5 shadow-xl backdrop-blur-md h-[380px] flex flex-col overflow-hidden">
               <CardContent className="flex-1 p-6 flex flex-col items-center justify-center">
                 <div className="h-[200px] w-full relative">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
                       <Pie
-                        data={stats.paymentMethods.length > 0 ? stats.paymentMethods : [{ name: 'Ma\'lumot yo\'q', value: 1 }]}
+                        data={stats.paymentMethods.length > 0 ? stats.paymentMethods : [{ name: 'NOMA\'LUM', value: 1 }]}
                         cx="50%"
                         cy="50%"
                         innerRadius={60}
@@ -210,8 +294,8 @@ export default function MoliyaPage() {
                         {stats.paymentMethods.length === 0 && <Cell fill="#1a2a2a" />}
                       </Pie>
                       <RechartsTooltip 
-                        contentStyle={{ backgroundColor: '#051111', border: '1px solid rgba(0,255,255,0.1)', borderRadius: '8px' }}
-                        itemStyle={{ color: '#00ffff', fontSize: '10px', fontWeight: 'bold', textTransform: 'uppercase' }}
+                        contentStyle={{ backgroundColor: '#051111', border: '1px solid rgba(0,255,255,0.1)', borderRadius: '12px' }}
+                        itemStyle={{ color: '#00ffff', fontSize: '10px', fontWeight: 'black', textTransform: 'uppercase' }}
                       />
                     </PieChart>
                   </ResponsiveContainer>
@@ -220,20 +304,20 @@ export default function MoliyaPage() {
                   </div>
                 </div>
 
-                <div className="w-full space-y-2 mt-6">
+                <div className="w-full space-y-3 mt-6">
                   {stats.paymentMethods.map((entry, index) => (
-                    <div key={index} className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
-                        <span className="text-[9px] font-bold text-white/60 uppercase tracking-widest">{entry.name}</span>
+                    <div key={index} className="flex items-center justify-between group">
+                      <div className="flex items-center gap-3">
+                        <div className="h-2 w-2 rounded-full shadow-[0_0_5px_currentColor]" style={{ backgroundColor: COLORS[index % COLORS.length], color: COLORS[index % COLORS.length] }} />
+                        <span className="text-[9px] font-black text-white/60 uppercase tracking-widest group-hover:text-white transition-colors">{entry.name}</span>
                       </div>
-                      <span className="text-[10px] font-black text-white">
+                      <span className="text-[10px] font-black text-white bg-white/5 px-2 py-0.5 rounded-md">
                         {((entry.value / (stats.totalRevenue || 1)) * 100).toFixed(0)}%
                       </span>
                     </div>
                   ))}
                   {stats.paymentMethods.length === 0 && (
-                     <p className="text-[9px] text-center text-white/20 font-black uppercase tracking-widest py-4">Sotuvlar yo'q</p>
+                     <p className="text-[9px] text-center text-white/20 font-black uppercase tracking-widest py-4">Hozircha ma'lumot yo'q</p>
                   )}
                 </div>
               </CardContent>
