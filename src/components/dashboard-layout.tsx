@@ -18,7 +18,8 @@ import {
   Bell,
   ShoppingCart,
   Banknote,
-  Database
+  Database,
+  User as UserIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -52,7 +53,6 @@ const LiveClock = () => {
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [isCollapsed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const menuItems = [
@@ -68,20 +68,18 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     { name: 'Analitika', icon: BarChart3, href: '/analitika' },
   ];
 
-  const SidebarContent = ({ collapsed = false }) => (
+  const SidebarContent = () => (
     <div className="flex flex-col h-full">
-      <div className={cn("flex flex-col mb-6 transition-all duration-300", collapsed ? "items-center px-0" : "px-2")}>
-        <div className={cn("flex items-center w-full", collapsed ? "justify-center" : "justify-between")}>
+      <div className="flex flex-col mb-6 px-2">
+        <div className="flex items-center justify-between w-full">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 shrink-0 flex items-center justify-center rounded-xl bg-primary/10 border border-primary/20 shadow-[0_0_15px_rgba(0,255,255,0.1)]">
               <Gamepad2 className="h-5 w-5 text-primary" />
             </div>
-            {!collapsed && (
-              <div className="flex flex-col overflow-hidden animate-in fade-in duration-300">
-                <span className="font-black text-[14px] text-white leading-tight uppercase tracking-tight whitespace-nowrap">Kivo Hub</span>
-                <span className="text-[8px] text-primary/70 font-bold uppercase tracking-[0.2em] leading-none whitespace-nowrap">Gaming Hub</span>
-              </div>
-            )}
+            <div className="flex flex-col overflow-hidden">
+              <span className="font-black text-[14px] text-white leading-tight uppercase tracking-tight whitespace-nowrap">Kivo Hub</span>
+              <span className="text-[8px] text-primary/70 font-bold uppercase tracking-[0.2em] leading-none whitespace-nowrap">Gaming Hub</span>
+            </div>
           </div>
         </div>
       </div>
@@ -95,16 +93,15 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
               href={item.href}
               onClick={() => setIsMobileMenuOpen(false)}
               className={cn(
-                "w-full flex items-center rounded-xl transition-all duration-300 group relative overflow-hidden",
-                collapsed ? "justify-center p-2.5" : "gap-3.5 px-4 py-3",
+                "w-full flex items-center rounded-xl transition-all duration-300 group relative overflow-hidden gap-3.5 px-4 py-3",
                 isActive 
                   ? "bg-primary text-black shadow-[0_0_20px_rgba(0,255,255,0.25)]" 
                   : "text-[#667070] hover:text-white hover:bg-white/5"
               )}
             >
               <item.icon className={cn("h-4.5 w-4.5 shrink-0", isActive ? "text-black" : "text-[#667070] group-hover:text-white")} />
-              {!collapsed && <span className="text-[13px] font-bold animate-in fade-in duration-300">{item.name}</span>}
-              {isActive && !collapsed && (
+              <span className="text-[13px] font-bold">{item.name}</span>
+              {isActive && (
                 <div className="absolute right-3 h-1.5 w-1.5 rounded-full bg-black animate-pulse" />
               )}
             </Link>
@@ -113,23 +110,21 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       </nav>
 
       <div className="mt-auto space-y-3">
-        <button className={cn("w-full flex items-center rounded-xl text-[#667070] hover:text-white hover:bg-white/5 transition-all", collapsed ? "justify-center p-2.5" : "gap-3.5 px-4 py-3")}>
+        <button className="w-full flex items-center rounded-xl text-[#667070] hover:text-white hover:bg-white/5 transition-all gap-3.5 px-4 py-3">
           <Settings className="h-4.5 w-4.5 shrink-0" />
-          {!collapsed && <span className="text-[13px] font-bold">Sozlamalar</span>}
+          <span className="text-[13px] font-bold">Sozlamalar</span>
         </button>
 
-        <div className={cn("bg-[#0a1a1a]/50 border border-white/5 rounded-2xl flex items-center transition-all duration-300", collapsed ? "p-1.5 justify-center" : "p-3 justify-between")}>
+        <div className="bg-[#0a1a1a]/50 border border-white/5 rounded-2xl flex items-center justify-between p-3">
           <div className="flex items-center gap-3 min-w-0">
             <Avatar className="h-7 w-7 border border-primary/20 p-0.5 shrink-0">
               <AvatarImage src="https://picsum.photos/seed/admin/100/100" />
               <AvatarFallback className="bg-primary/10 text-primary text-[10px] font-black">AD</AvatarFallback>
             </Avatar>
-            {!collapsed && (
-              <div className="flex flex-col min-w-0 animate-in fade-in duration-300">
-                <span className="text-[11px] font-black text-white truncate uppercase">Admin Panel</span>
-                <span className="text-[8px] text-primary/60 font-bold uppercase tracking-widest truncate">System Root</span>
-              </div>
-            )}
+            <div className="flex flex-col min-w-0">
+              <span className="text-[11px] font-black text-white truncate uppercase">Admin Panel</span>
+              <span className="text-[8px] text-primary/60 font-bold uppercase tracking-widest truncate">System Root</span>
+            </div>
           </div>
         </div>
       </div>
@@ -138,11 +133,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex h-screen bg-[#051111] text-white overflow-hidden font-body relative">
-      <aside className={cn(
-        "hidden lg:flex shrink-0 bg-[#081414] border-r border-white/5 flex-col p-4 z-20 transition-all duration-300",
-        isCollapsed ? "w-[80px]" : "w-[210px]"
-      )}>
-        <SidebarContent collapsed={isCollapsed} />
+      <aside className="hidden lg:flex shrink-0 bg-[#081414] border-r border-white/5 flex-col p-4 z-20 w-[210px]">
+        <SidebarContent />
       </aside>
 
       <main className="flex-1 flex-col relative bg-[#051111] overflow-hidden flex">
@@ -170,14 +162,24 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             </Badge>
           </div>
 
-          <div className="hidden md:flex flex-1 items-center justify-center opacity-60 hover:opacity-100 transition-opacity">
-            <KivoLogo className="scale-[0.65]" />
+          <div className="flex flex-1 items-center justify-center">
+            <div className="flex items-center gap-2">
+              <div className="h-6 w-6 flex items-center justify-center rounded-lg bg-primary/10 border border-primary/20">
+                <Gamepad2 className="h-3.5 w-3.5 text-primary" />
+              </div>
+              <span className="text-[10px] font-black uppercase tracking-[0.4em] text-white/80">
+                KIVO <span className="text-primary">GAME CLUB</span>
+              </span>
+            </div>
           </div>
           
           <div className="flex items-center gap-4">
              <div className="flex items-center gap-2">
                 <button className="h-9 w-9 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-[#444f4f] hover:text-primary transition-all">
                   <Bell className="h-4 w-4" />
+                </button>
+                <button className="h-9 w-9 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-[#444f4f] hover:text-primary transition-all">
+                  <UserIcon className="h-4 w-4" />
                 </button>
              </div>
              <div className="h-8 w-px bg-white/10" />
