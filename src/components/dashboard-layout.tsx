@@ -49,7 +49,7 @@ const LiveClock = () => {
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const menuItems = [
@@ -77,25 +77,9 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
             )}
           </div>
         </div>
-        {!collapsed && (
-          <button 
-            onClick={() => setIsCollapsed(true)}
-            className="hidden lg:flex mt-6 h-8 w-full items-center justify-center rounded-xl bg-white/5 border border-white/10 text-[#444f4f] hover:text-primary transition-all text-[9px] font-black uppercase tracking-widest"
-          >
-            YOPISH
-          </button>
-        )}
-        {collapsed && (
-          <button 
-            onClick={() => setIsCollapsed(false)}
-            className="hidden lg:flex h-8 w-8 mt-6 items-center justify-center rounded-xl bg-white/5 border border-white/10 text-[#444f4f] hover:text-primary transition-all"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        )}
       </div>
 
-      <nav className="flex-1 space-y-1.5">
+      <nav className="flex-1 space-y-1.5 mt-4">
         {menuItems.map((item) => {
           const isActive = pathname === item.href;
           return (
