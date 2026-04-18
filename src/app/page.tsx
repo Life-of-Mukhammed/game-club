@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   Monitor, 
@@ -20,21 +20,19 @@ import {
   Wrench,
   Key,
   Hourglass,
-  Check,
   Zap,
   Clock,
   Calendar as CalendarIcon,
   Wallet,
   Menu,
-  X,
   PlayCircle,
   StopCircle,
   History,
   Trash2,
-  MoreVertical,
   Banknote,
   Coins,
-  AlertCircle
+  AlertCircle,
+  Check
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -45,7 +43,12 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Separator } from '@/components/ui/separator';
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from '@/components/ui/dropdown-menu';
 
 const LiveClock = () => {
   const [time, setTime] = useState<string>('');
@@ -86,6 +89,8 @@ interface Tariff {
   endTime: string;
   actualStartTimestamp?: number;
   status: 'pending' | 'active' | 'finished';
+  paymentType?: 'Naqd' | 'Karta';
+  isDebt?: boolean;
 }
 
 export default function DashboardPage() {
@@ -111,11 +116,12 @@ export default function DashboardPage() {
   const [selectedSession, setSelectedSession] = useState<Tariff | null>(null);
   const [isSessionDetailOpen, setIsSessionDetailOpen] = useState(false);
   const [editTimes, setEditTimes] = useState({ start: '--:--', end: '--:--' });
+  const [paymentType, setPaymentType] = useState<'Naqd' | 'Karta'>('Naqd');
 
   // Real-time counter logic for active sessions
   const [nowTimestamp, setNowTimestamp] = useState(Date.now());
   useEffect(() => {
-    const timer = setInterval(() => setNowTimestamp(Date.now()), 10000); // Update every 10s for price
+    const timer = setInterval(() => setNowTimestamp(Date.now()), 1000); 
     return () => clearInterval(timer);
   }, []);
 
@@ -185,9 +191,24 @@ export default function DashboardPage() {
   };
 
   const handleStopSession = (sessionId: string) => {
+    const finalPrice = selectedSession ? calculateSessionPrice(selectedSession) : 0;
     setTariffs(prev => prev.filter(t => t.id !== sessionId));
     setIsSessionDetailOpen(false);
-    toast({ title: "Seans yopildi", description: "To'lov muvaffaqiyatli yakunlandi." });
+    toast({ 
+      title: "Seans yopildi", 
+      description: `To'lov: ${finalPrice.toLocaleString()} UZS (${paymentType}).` 
+    });
+  };
+
+  const handleCloseWithDebt = (sessionId: string) => {
+    const finalPrice = selectedSession ? calculateSessionPrice(selectedSession) : 0;
+    setTariffs(prev => prev.filter(t => t.id !== sessionId));
+    setIsSessionDetailOpen(false);
+    toast({ 
+      variant: "destructive",
+      title: "Qarzga yopildi", 
+      description: `Summa: ${finalPrice.toLocaleString()} UZS qarzlar ro'yxatiga qo'shildi.` 
+    });
   };
 
   const calculateSessionPrice = (tariff: Tariff) => {
@@ -373,7 +394,7 @@ export default function DashboardPage() {
                       <div className="space-y-4">
                         <div className="p-3 rounded-xl bg-primary/5 border border-primary/10">
                           <p className="text-primary font-black text-base uppercase tracking-tight">
-                            {tariff.status === 'active' ? calculateSessionPrice(tariff).toLocaleString() : tariff.hourlyPrice.toLocaleString()} UZS
+                            {tariff.status === 'active' ? calculateSessionPrice(tariff).toLocaleString() : 0} UZS
                           </p>
                           <div className="flex flex-wrap gap-1 mt-1.5">
                             {tariff.services.map((s, i) => (
@@ -394,7 +415,7 @@ export default function DashboardPage() {
                            <div className="flex items-center gap-3 pt-2 border-t border-white/5">
                               <Hourglass className="h-3.5 w-3.5 text-primary/30" />
                               <span className="text-primary font-black tracking-widest">
-                                {tariff.status === 'active' ? "DAIQABAY HISOBLANMOQDA" : "KUTILMOQDA"}
+                                {tariff.status === 'active' ? "HISOBLANMOQDA..." : "KUTILMOQDA"}
                               </span>
                            </div>
                         </div>
@@ -452,7 +473,6 @@ export default function DashboardPage() {
                       </div>
                     ))}
                   </div>
-                  {/* Floating Action Button */}
                   <button 
                     onClick={() => setIsServiceModalOpen(true)}
                     className="fixed bottom-10 right-10 h-16 w-16 bg-primary text-black rounded-full shadow-[0_10px_40px_rgba(0,255,255,0.5)] flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-30 group"
@@ -510,7 +530,6 @@ export default function DashboardPage() {
                       </div>
                     ))}
                   </div>
-                  {/* Floating Action Button */}
                   <button 
                     onClick={() => setIsTariffModalOpen(true)}
                     className="fixed bottom-10 right-10 h-16 w-16 bg-primary text-black rounded-full shadow-[0_10px_40px_rgba(0,255,255,0.5)] flex items-center justify-center hover:scale-110 active:scale-95 transition-all z-30 group"
@@ -669,12 +688,29 @@ export default function DashboardPage() {
                   </div>
 
                   <div className="grid grid-cols-2 gap-4">
-                    <Button variant="outline" className="h-12 border-white/10 text-[9px] font-black text-white/50 uppercase tracking-widest hover:bg-white/5 rounded-xl flex items-center gap-2">
+                    <Button 
+                      onClick={() => selectedSession && handleCloseWithDebt(selectedSession.id)}
+                      variant="outline" 
+                      className="h-12 border-white/10 text-[9px] font-black text-white/50 uppercase tracking-widest hover:bg-destructive hover:text-white hover:border-destructive rounded-xl flex items-center gap-2 transition-all"
+                    >
                        <Banknote className="h-4 w-4" /> QARZGA YOPISH
                     </Button>
-                    <Button variant="outline" className="h-12 border-white/10 text-[9px] font-black text-white/50 uppercase tracking-widest hover:bg-white/5 rounded-xl flex items-center gap-2">
-                       <Coins className="h-4 w-4" /> TO'LOV TURI
-                    </Button>
+                    
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="outline" className="h-12 border-white/10 text-[9px] font-black text-primary uppercase tracking-widest hover:bg-primary/10 rounded-xl flex items-center gap-2">
+                           <Coins className="h-4 w-4" /> {paymentType}
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent className="bg-[#0a1a1a] border-white/10 text-white min-w-[140px]">
+                        <DropdownMenuItem onClick={() => setPaymentType('Naqd')} className="flex items-center justify-between font-black uppercase tracking-widest text-[9px] focus:bg-primary/10 focus:text-primary">
+                          NAQD {paymentType === 'Naqd' && <Check className="h-3 w-3" />}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => setPaymentType('Karta')} className="flex items-center justify-between font-black uppercase tracking-widest text-[9px] focus:bg-primary/10 focus:text-primary">
+                          KARTA {paymentType === 'Karta' && <Check className="h-3 w-3" />}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </div>
               </div>
