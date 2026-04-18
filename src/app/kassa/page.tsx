@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
@@ -60,14 +61,24 @@ export default function KassaPage() {
     const startStr = now.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' });
     const startTimeStamp = Date.now();
     
+    // Update the tariffs list in global context
     setTariffs(prev => prev.map(t => {
       if (t.id === sessionId) {
-        const updated = { ...t, startTime: startStr, actualStartTimestamp: startTimeStamp, status: 'active' as const };
-        if (selectedSession?.id === sessionId) setSelectedSession(updated);
-        return updated;
+        return { ...t, startTime: startStr, actualStartTimestamp: startTimeStamp, status: 'active' as const };
       }
       return t;
     }));
+
+    // Update local selected session state independently to avoid the "Cannot update while rendering" error
+    if (selectedSession?.id === sessionId) {
+      setSelectedSession(prev => prev ? { 
+        ...prev, 
+        startTime: startStr, 
+        actualStartTimestamp: startTimeStamp, 
+        status: 'active' as const 
+      } : null);
+    }
+
     toast({ title: "Vaqt yoqildi!", description: `Seans ${startStr} da boshlandi.` });
   };
 
@@ -101,7 +112,7 @@ export default function KassaPage() {
       start: sessionToStop.startTime,
       end: endStr,
       serviceCost: finalPrice,
-      products: 0, // Hozircha mahsulotlar 0
+      products: 0,
       total: finalPrice,
       cash: paymentType === 'Naqd' ? finalPrice : 0,
       terminal: paymentType === 'Karta' ? finalPrice : 0,
