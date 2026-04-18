@@ -16,7 +16,8 @@ import {
   Wallet,
   Menu,
   Bell,
-  ShoppingCart
+  ShoppingCart,
+  Banknote
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -59,6 +60,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     { name: 'Savdo paneli', icon: ShoppingCart, href: '/savdo' },
     { name: 'Xizmatlar', icon: Wrench, href: '/xizmatlar' },
     { name: 'Tariflar', icon: CreditCard, href: '/tariflar' },
+    { name: 'Moliya', icon: Banknote, href: '/moliya' },
     { name: 'Xodimlar', icon: Users, href: '/xodimlar' },
     { name: 'Analitika', icon: BarChart3, href: '/analitika' },
   ];
