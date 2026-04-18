@@ -173,9 +173,6 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
                 <button className="h-9 w-9 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-[#444f4f] hover:text-primary transition-all">
                   <Bell className="h-4 w-4" />
                 </button>
-                <button className="h-9 w-9 flex items-center justify-center rounded-xl bg-white/5 border border-white/10 text-[#444f4f] hover:text-primary transition-all">
-                  <User className="h-4 w-4" />
-                </button>
              </div>
              <div className="h-8 w-px bg-white/10" />
              <LiveClock />
