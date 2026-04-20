@@ -9,13 +9,14 @@ import {
   Building2, 
   ArrowLeft, 
   Trash2, 
-  Search, 
   ChevronRight, 
   Tag, 
   Scale, 
   DollarSign, 
   Barcode,
-  TrendingUp
+  TrendingUp,
+  Pencil,
+  FileSpreadsheet
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,6 +37,14 @@ import {
   SelectTrigger, 
   SelectValue 
 } from '@/components/ui/select';
+import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from '@/components/ui/table';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -47,10 +56,11 @@ export default function OmborPage() {
   const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null);
   const [isCompanyModalOpen, setIsCompanyModalOpen] = useState(false);
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   
   // Form States
   const [newCompanyName, setNewCompanyName] = useState('');
-  const [newProduct, setNewProduct] = useState({
+  const [productForm, setProductForm] = useState({
     name: '',
     barcode: '',
     quantity: '',
@@ -61,14 +71,14 @@ export default function OmborPage() {
 
   // Foyda foizini hisoblash
   const profitMargin = useMemo(() => {
-    const p = parseFloat(newProduct.purchasePrice);
-    const s = parseFloat(newProduct.sellingPrice);
+    const p = parseFloat(productForm.purchasePrice);
+    const s = parseFloat(productForm.sellingPrice);
     if (p > 0 && s > 0) {
       const margin = ((s - p) / p) * 100;
       return margin.toFixed(1);
     }
     return null;
-  }, [newProduct.purchasePrice, newProduct.sellingPrice]);
+  }, [productForm.purchasePrice, productForm.sellingPrice]);
 
   if (isCheckingAuth) return null;
 
@@ -86,7 +96,7 @@ export default function OmborPage() {
     setCompanies([...companies, newCompany]);
     setNewCompanyName('');
     setIsCompanyModalOpen(false);
-    setSelectedCompanyId(newCompany.id); // Avtomatik ichiga kirish
+    setSelectedCompanyId(newCompany.id);
     
     toast({
       title: "Muvaffaqiyatli!",
@@ -94,9 +104,34 @@ export default function OmborPage() {
     });
   };
 
-  const handleCreateProduct = () => {
+  const handleOpenProductModal = (product?: Product) => {
+    if (product) {
+      setEditingProduct(product);
+      setProductForm({
+        name: product.name,
+        barcode: product.barcode,
+        quantity: product.quantity.toString(),
+        unit: product.unit,
+        purchasePrice: product.purchasePrice.toString(),
+        sellingPrice: product.sellingPrice.toString()
+      });
+    } else {
+      setEditingProduct(null);
+      setProductForm({
+        name: '',
+        barcode: '',
+        quantity: '',
+        unit: 'shtuk',
+        purchasePrice: '',
+        sellingPrice: ''
+      });
+    }
+    setIsProductModalOpen(true);
+  };
+
+  const handleSaveProduct = () => {
     if (!selectedCompanyId) return;
-    if (!newProduct.name || !newProduct.quantity || !newProduct.purchasePrice || !newProduct.sellingPrice) {
+    if (!productForm.name || !productForm.quantity || !productForm.purchasePrice || !productForm.sellingPrice) {
       toast({
         variant: "destructive",
         title: "Xatolik",
@@ -105,36 +140,45 @@ export default function OmborPage() {
       return;
     }
 
-    const product: Product = {
-      id: Math.random().toString(36).substr(2, 9),
-      name: newProduct.name,
-      barcode: newProduct.barcode || '---',
-      quantity: Number(newProduct.quantity),
-      unit: newProduct.unit,
-      purchasePrice: Number(newProduct.purchasePrice),
-      sellingPrice: Number(newProduct.sellingPrice)
+    const productData: Product = {
+      id: editingProduct ? editingProduct.id : Math.random().toString(36).substr(2, 9),
+      name: productForm.name,
+      barcode: productForm.barcode || '---',
+      quantity: Number(productForm.quantity),
+      unit: productForm.unit,
+      purchasePrice: Number(productForm.purchasePrice),
+      sellingPrice: Number(productForm.sellingPrice)
     };
 
-    setCompanies(prev => prev.map(c => 
-      c.id === selectedCompanyId 
-        ? { ...c, products: [...c.products, product] } 
-        : c
-    ));
+    setCompanies(prev => prev.map(c => {
+      if (c.id === selectedCompanyId) {
+        let updatedProducts;
+        if (editingProduct) {
+          updatedProducts = c.products.map(p => p.id === editingProduct.id ? productData : p);
+        } else {
+          updatedProducts = [...c.products, productData];
+        }
+        return { ...c, products: updatedProducts };
+      }
+      return c;
+    }));
 
-    setNewProduct({
-      name: '',
-      barcode: '',
-      quantity: '',
-      unit: 'shtuk',
-      purchasePrice: '',
-      sellingPrice: ''
-    });
     setIsProductModalOpen(false);
+    setEditingProduct(null);
 
     toast({
-      title: "Mahsulot qo'shildi!",
-      description: `${product.name} muvaffaqiyatli saqlandi.`,
+      title: editingProduct ? "Mahsulot tahrirlandi!" : "Mahsulot qo'shildi!",
+      description: `${productData.name} muvaffaqiyatli saqlandi.`,
     });
+  };
+
+  const handleDeleteProduct = (productId: string) => {
+    setCompanies(prev => prev.map(c => 
+      c.id === selectedCompanyId 
+        ? { ...c, products: c.products.filter(p => p.id !== productId) } 
+        : c
+    ));
+    toast({ title: "O'chirildi", description: "Mahsulot ro'yxatdan olib tashlandi." });
   };
 
   const deleteCompany = (id: string, e: React.MouseEvent) => {
@@ -203,7 +247,6 @@ export default function OmborPage() {
           )}
         </div>
 
-        {/* Modal: Ishlab chiqaruvchi nomi */}
         <Dialog open={isCompanyModalOpen} onOpenChange={setIsCompanyModalOpen}>
           <DialogContent className="bg-[#0a1f1f] border-white/10 text-white max-w-sm rounded-3xl p-8 shadow-2xl backdrop-blur-xl">
             <DialogHeader className="space-y-2">
@@ -233,7 +276,7 @@ export default function OmborPage() {
     );
   }
 
-  // 2. Company Detail View (Mahsulotlar ro'yxati)
+  // 2. Company Detail View (Mahsulotlar Jadvali - Excel Format)
   return (
     <DashboardLayout>
       <div className="animate-in fade-in duration-500 space-y-6 pb-20">
@@ -250,77 +293,98 @@ export default function OmborPage() {
               <h2 className="text-2xl font-black text-white uppercase tracking-tight">{selectedCompany?.name}</h2>
               <div className="flex items-center gap-2">
                 <div className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_#00ffff]" />
-                <p className="text-[9px] font-black text-primary/60 uppercase tracking-widest">Mahsulotlar nazorati</p>
+                <p className="text-[9px] font-black text-primary/60 uppercase tracking-widest">Excel Boshqaruv Paneli</p>
               </div>
             </div>
           </div>
-          <Button onClick={() => setIsProductModalOpen(true)} className="h-12 bg-primary text-black font-black uppercase tracking-[0.2em] rounded-2xl shadow-[0_10px_30px_rgba(0,255,255,0.3)] hover:bg-primary/90 px-8">
-            <Plus className="mr-2 h-5 w-5" /> MAHSULOT YARATISH
-          </Button>
+          <div className="flex items-center gap-3">
+             <Button className="h-12 bg-white/5 border border-white/10 text-white/40 font-black uppercase tracking-widest text-[9px] rounded-2xl px-6 hover:text-white transition-all">
+               <FileSpreadsheet className="mr-2 h-4 w-4" /> EKSPORT EXCEL
+             </Button>
+             <Button onClick={() => handleOpenProductModal()} className="h-12 bg-primary text-black font-black uppercase tracking-[0.2em] rounded-2xl shadow-[0_10px_30px_rgba(0,255,255,0.3)] hover:bg-primary/90 px-8">
+               <Plus className="mr-2 h-5 w-5" /> MAHSULOT YARATISH
+             </Button>
+          </div>
         </header>
 
-        {selectedCompany?.products.length === 0 ? (
-          <div className="h-[400px] border border-dashed border-white/5 rounded-[32px] bg-[#061414]/20 flex flex-col items-center justify-center text-center space-y-4">
-             <div className="h-16 w-16 rounded-full bg-white/5 flex items-center justify-center border border-white/5">
-                <Package className="h-8 w-8 text-white/10" />
-             </div>
-             <div className="space-y-1">
-                <p className="text-xs font-black text-white/40 uppercase tracking-widest">HOZIRCHA MAHSULOTLAR YO'Q</p>
-                <p className="text-[9px] text-[#444f4f] font-medium uppercase tracking-[0.2em]">Yangi mahsulot qo'shish uchun yuqoridagi tugmani bosing.</p>
-             </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-            {selectedCompany?.products.map((product) => (
-              <div key={product.id} className="bg-[#0a1f1f]/60 border border-white/5 rounded-[24px] p-6 space-y-5 hover:border-primary/30 transition-all group relative overflow-hidden shadow-xl">
-                <div className="flex justify-between items-start">
-                   <div className="space-y-1">
-                      <h4 className="text-base font-black text-white uppercase tracking-tight">{product.name}</h4>
-                      <div className="flex items-center gap-1.5 text-primary/60">
-                         <Barcode className="h-3 w-3" />
-                         <span className="text-[10px] font-bold font-mono uppercase">{product.barcode}</span>
-                      </div>
-                   </div>
-                   <Badge className="bg-primary/10 text-primary border-primary/20 text-[9px] font-black uppercase px-2.5 py-1 rounded-lg">
-                      {product.quantity} {product.unit}
-                   </Badge>
-                </div>
+        <div className="bg-[#0a1a1a]/60 border border-white/5 rounded-[32px] overflow-hidden shadow-2xl backdrop-blur-md">
+          <Table>
+            <TableHeader className="bg-[#0d1f1f]/50 border-b border-white/5">
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="w-[50px] text-[10px] font-black text-primary/60 uppercase tracking-widest text-center">#</TableHead>
+                <TableHead className="text-[10px] font-black text-primary/60 uppercase tracking-widest">Mahsulot nomi</TableHead>
+                <TableHead className="text-[10px] font-black text-primary/60 uppercase tracking-widest">Shtrix kod</TableHead>
+                <TableHead className="text-[10px] font-black text-primary/60 uppercase tracking-widest text-center">Soni</TableHead>
+                <TableHead className="text-[10px] font-black text-primary/60 uppercase tracking-widest text-center">Birligi</TableHead>
+                <TableHead className="text-[10px] font-black text-primary/60 uppercase tracking-widest text-right">Olish narxi</TableHead>
+                <TableHead className="text-[10px] font-black text-primary/60 uppercase tracking-widest text-right">Sotish narxi</TableHead>
+                <TableHead className="text-[10px] font-black text-primary/60 uppercase tracking-widest text-center">Foyda %</TableHead>
+                <TableHead className="text-[10px] font-black text-primary/60 uppercase tracking-widest text-right pr-8">Amallar</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {selectedCompany?.products.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={9} className="h-48 text-center text-white/20 font-black uppercase tracking-widest">
+                     MAHSULOTLAR MAVJUD EMAS
+                  </TableCell>
+                </TableRow>
+              ) : (
+                selectedCompany?.products.map((product, index) => {
+                  const margin = ((product.sellingPrice - product.purchasePrice) / product.purchasePrice) * 100;
+                  return (
+                    <TableRow key={product.id} className="border-white/5 hover:bg-white/5 transition-colors group">
+                      <TableCell className="text-[10px] font-black text-white/20 text-center">{index + 1}</TableCell>
+                      <TableCell className="text-[11px] font-black text-white uppercase tracking-tight">{product.name}</TableCell>
+                      <TableCell className="text-[10px] font-mono text-white/40">{product.barcode}</TableCell>
+                      <TableCell className="text-center">
+                        <Badge className="bg-primary/5 text-primary border-primary/20 text-[9px] font-black px-2 py-0.5 rounded-lg">
+                          {product.quantity}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-center text-[10px] font-black text-white/40 uppercase">{product.unit}</TableCell>
+                      <TableCell className="text-right text-[11px] font-black text-white/60">{product.purchasePrice.toLocaleString()} <span className="text-[8px] opacity-30">UZS</span></TableCell>
+                      <TableCell className="text-right text-[11px] font-black text-primary">{product.sellingPrice.toLocaleString()} <span className="text-[8px] opacity-30">UZS</span></TableCell>
+                      <TableCell className="text-center">
+                        <span className="text-[10px] font-black text-primary/60">+{margin.toFixed(1)}%</span>
+                      </TableCell>
+                      <TableCell className="text-right pr-8">
+                        <div className="flex items-center justify-end gap-2">
+                           <Button 
+                             onClick={() => handleOpenProductModal(product)}
+                             variant="ghost" 
+                             size="icon" 
+                             className="h-8 w-8 rounded-lg bg-white/5 border border-white/10 text-white/40 hover:text-primary hover:border-primary/30 transition-all"
+                           >
+                             <Pencil className="h-3.5 w-3.5" />
+                           </Button>
+                           <Button 
+                             onClick={() => handleDeleteProduct(product.id)}
+                             variant="ghost" 
+                             size="icon" 
+                             className="h-8 w-8 rounded-lg bg-destructive/5 border border-destructive/10 text-destructive/40 hover:text-destructive hover:border-destructive/30 transition-all"
+                           >
+                             <Trash2 className="h-3.5 w-3.5" />
+                           </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
+              )}
+            </TableBody>
+          </Table>
+        </div>
 
-                <div className="grid grid-cols-2 gap-3 pt-3 border-t border-white/5">
-                   <div className="space-y-1">
-                      <p className="text-[8px] font-black text-white/20 uppercase tracking-widest">OLISH NARXI</p>
-                      <p className="text-xs font-black text-white/80">{product.purchasePrice.toLocaleString()} <span className="text-[8px] opacity-40">UZS</span></p>
-                   </div>
-                   <div className="space-y-1 text-right">
-                      <p className="text-[8px] font-black text-primary/40 uppercase tracking-widest">SOTISH NARXI</p>
-                      <p className="text-xs font-black text-primary">{product.sellingPrice.toLocaleString()} <span className="text-[8px] opacity-40">UZS</span></p>
-                   </div>
-                </div>
-
-                <button 
-                  onClick={() => {
-                    setCompanies(prev => prev.map(c => 
-                      c.id === selectedCompanyId 
-                        ? { ...c, products: c.products.filter(p => p.id !== product.id) } 
-                        : c
-                    ));
-                    toast({ title: "O'chirildi", description: "Mahsulot ro'yxatdan olib tashlandi." });
-                  }}
-                  className="absolute bottom-4 right-4 h-8 w-8 rounded-lg bg-destructive/5 border border-destructive/10 flex items-center justify-center text-destructive/40 hover:text-destructive hover:bg-destructive/10 opacity-0 group-hover:opacity-100 transition-all"
-                >
-                   <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Modal: Mahsulot yaratish */}
-        <Dialog open={isProductModalOpen} onOpenChange={setIsProductModalOpen}>
+        {/* Modal: Mahsulot yaratish / Tahrirlash */}
+        <Dialog open={isProductModalOpen} onOpenChange={(open) => {
+            setIsProductModalOpen(open);
+            if (!open) setEditingProduct(null);
+        }}>
           <DialogContent className="bg-[#0a1f1f] border-white/10 text-white max-w-md rounded-[32px] p-8 shadow-2xl backdrop-blur-xl overflow-y-auto max-h-[90vh] custom-sidebar">
             <DialogHeader className="space-y-2">
               <DialogTitle className="text-xl font-black uppercase tracking-tight flex items-center gap-3">
-                <Package className="h-6 w-6 text-primary" /> YANGI MAHSULOT
+                <Package className="h-6 w-6 text-primary" /> {editingProduct ? 'MAHSULOTNI TAHRIRLASH' : 'YANGI MAHSULOT'}
               </DialogTitle>
               <DialogDescription className="text-[10px] text-muted-foreground/60 font-medium uppercase tracking-[0.2em]">Barcha tafsilotlarni to'ldiring.</DialogDescription>
             </DialogHeader>
@@ -332,8 +396,8 @@ export default function OmborPage() {
                 </Label>
                 <Input 
                   placeholder="M: Coca-Cola 0.5L" 
-                  value={newProduct.name}
-                  onChange={(e) => setNewProduct({...newProduct, name: e.target.value})}
+                  value={productForm.name}
+                  onChange={(e) => setProductForm({...productForm, name: e.target.value})}
                   className="h-12 bg-[#051111] border-white/5 rounded-xl font-bold px-4 text-sm focus:border-primary/40"
                 />
               </div>
@@ -344,8 +408,8 @@ export default function OmborPage() {
                 </Label>
                 <Input 
                   placeholder="M: 478000..." 
-                  value={newProduct.barcode}
-                  onChange={(e) => setNewProduct({...newProduct, barcode: e.target.value})}
+                  value={productForm.barcode}
+                  onChange={(e) => setProductForm({...productForm, barcode: e.target.value})}
                   className="h-12 bg-[#051111] border-white/5 rounded-xl font-bold px-4 text-sm focus:border-primary/40"
                 />
               </div>
@@ -358,16 +422,16 @@ export default function OmborPage() {
                   <Input 
                     type="number"
                     placeholder="0" 
-                    value={newProduct.quantity}
-                    onChange={(e) => setNewProduct({...newProduct, quantity: e.target.value})}
+                    value={productForm.quantity}
+                    onChange={(e) => setProductForm({...productForm, quantity: e.target.value})}
                     className="h-12 bg-[#051111] border-white/5 rounded-xl font-bold px-4 text-sm focus:border-primary/40"
                   />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-primary/60">Birligi</Label>
                   <Select 
-                    value={newProduct.unit} 
-                    onValueChange={(v: any) => setNewProduct({...newProduct, unit: v})}
+                    value={productForm.unit} 
+                    onValueChange={(v: any) => setProductForm({...productForm, unit: v})}
                   >
                     <SelectTrigger className="h-12 bg-[#051111] border-white/5 rounded-xl font-bold px-4 text-sm focus:border-primary/40">
                       <SelectValue placeholder="Tanlang" />
@@ -389,8 +453,8 @@ export default function OmborPage() {
                   <Input 
                     type="number"
                     placeholder="0" 
-                    value={newProduct.purchasePrice}
-                    onChange={(e) => setNewProduct({...newProduct, purchasePrice: e.target.value})}
+                    value={productForm.purchasePrice}
+                    onChange={(e) => setProductForm({...productForm, purchasePrice: e.target.value})}
                     className="h-12 bg-[#051111] border-white/5 rounded-xl font-bold px-4 text-sm focus:border-primary/40"
                   />
                 </div>
@@ -401,13 +465,12 @@ export default function OmborPage() {
                   <Input 
                     type="number"
                     placeholder="0" 
-                    value={newProduct.sellingPrice}
-                    onChange={(e) => setNewProduct({...newProduct, sellingPrice: e.target.value})}
+                    value={productForm.sellingPrice}
+                    onChange={(e) => setProductForm({...productForm, sellingPrice: e.target.value})}
                     className="h-12 bg-[#051111] border-white/5 rounded-xl font-bold px-4 text-sm focus:border-primary/40"
                   />
                 </div>
                 
-                {/* Foyda foizi indikatori */}
                 {profitMargin && (
                   <div className="absolute -bottom-6 right-0 flex items-center gap-1.5 animate-in fade-in slide-in-from-top-1">
                     <TrendingUp className="h-3 w-3 text-primary" />
@@ -418,8 +481,8 @@ export default function OmborPage() {
             </div>
 
             <DialogFooter className="pt-8">
-              <Button onClick={handleCreateProduct} className="w-full h-14 bg-primary text-black font-black uppercase tracking-[0.3em] rounded-2xl shadow-[0_12px_40px_rgba(0,255,255,0.4)] hover:bg-primary/90 transition-all active:scale-95 flex items-center gap-3">
-                 SAQLASH <ChevronRight className="h-5 w-5" />
+              <Button onClick={handleSaveProduct} className="w-full h-14 bg-primary text-black font-black uppercase tracking-[0.3em] rounded-2xl shadow-[0_12px_40px_rgba(0,255,255,0.4)] hover:bg-primary/90 transition-all active:scale-95 flex items-center gap-3">
+                 {editingProduct ? 'YANGILASH' : 'SAQLASH'} <ChevronRight className="h-5 w-5" />
               </Button>
             </DialogFooter>
           </DialogContent>
