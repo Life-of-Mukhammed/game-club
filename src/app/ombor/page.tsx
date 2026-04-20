@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { DashboardLayout } from '@/components/dashboard-layout';
 import { useDashboard, WarehouseCompany, Product } from '@/context/dashboard-context';
 import { 
@@ -14,7 +14,8 @@ import {
   Tag, 
   Scale, 
   DollarSign, 
-  Barcode 
+  Barcode,
+  TrendingUp
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -57,6 +58,17 @@ export default function OmborPage() {
     purchasePrice: '',
     sellingPrice: ''
   });
+
+  // Foyda foizini hisoblash
+  const profitMargin = useMemo(() => {
+    const p = parseFloat(newProduct.purchasePrice);
+    const s = parseFloat(newProduct.sellingPrice);
+    if (p > 0 && s > 0) {
+      const margin = ((s - p) / p) * 100;
+      return margin.toFixed(1);
+    }
+    return null;
+  }, [newProduct.purchasePrice, newProduct.sellingPrice]);
 
   if (isCheckingAuth) return null;
 
@@ -369,7 +381,7 @@ export default function OmborPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-4 relative">
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-primary/60 flex items-center gap-2">
                     <DollarSign className="h-3 w-3" /> Olish Narxi
@@ -394,10 +406,18 @@ export default function OmborPage() {
                     className="h-12 bg-[#051111] border-white/5 rounded-xl font-bold px-4 text-sm focus:border-primary/40"
                   />
                 </div>
+                
+                {/* Foyda foizi indikatori */}
+                {profitMargin && (
+                  <div className="absolute -bottom-6 right-0 flex items-center gap-1.5 animate-in fade-in slide-in-from-top-1">
+                    <TrendingUp className="h-3 w-3 text-primary" />
+                    <span className="text-[10px] font-black text-primary uppercase tracking-widest">FOYDA: {profitMargin}%</span>
+                  </div>
+                )}
               </div>
             </div>
 
-            <DialogFooter className="pt-4">
+            <DialogFooter className="pt-8">
               <Button onClick={handleCreateProduct} className="w-full h-14 bg-primary text-black font-black uppercase tracking-[0.3em] rounded-2xl shadow-[0_12px_40px_rgba(0,255,255,0.4)] hover:bg-primary/90 transition-all active:scale-95 flex items-center gap-3">
                  SAQLASH <ChevronRight className="h-5 w-5" />
               </Button>
