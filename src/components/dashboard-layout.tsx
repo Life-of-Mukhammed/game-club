@@ -57,7 +57,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   const menuItems = [
     { name: 'Asosiy', icon: LayoutDashboard, href: '/asosiy' },
-    { name: 'Kassa', icon: Wallet, href: '/kassa' },
+    { name: 'Band qilish', icon: Wallet, href: '/kassa' },
     { name: 'Savdo', icon: ShoppingCart, href: '/savdo' },
     { name: 'Kompyuterlar', icon: Monitor, href: '/kompyuterlar' },
     { name: 'Ombor', icon: Database, href: '/ombor' },
