@@ -184,7 +184,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <div className="flex-1 overflow-auto p-6 relative custom-scrollbar">
+        <div className="flex-1 overflow-auto p-6 relative custom-sidebar">
           {children}
         </div>
 
