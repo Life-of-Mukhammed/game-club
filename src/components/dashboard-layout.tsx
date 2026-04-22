@@ -19,7 +19,8 @@ import {
   ShoppingCart,
   Banknote,
   Database,
-  User as UserIcon
+  User as UserIcon,
+  LogOut
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -27,6 +28,7 @@ import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { KivoLogo } from '@/components/ui/logo';
+import { useToast } from '@/hooks/use-toast';
 
 const LiveClock = () => {
   const [time, setTime] = useState<string>('');
@@ -53,7 +55,18 @@ const LiveClock = () => {
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const { toast } = useToast();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const handleLogout = () => {
+    localStorage.removeItem('isLoggedIn');
+    toast({
+      title: "Xayr!",
+      description: "Siz tizimdan muvaffaqiyatli chiqdingiz.",
+    });
+    router.push('/login');
+  };
 
   const menuItems = [
     { name: 'Asosiy', icon: LayoutDashboard, href: '/asosiy' },
@@ -110,10 +123,18 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
         })}
       </nav>
 
-      <div className="mt-auto space-y-3 shrink-0 pt-4">
+      <div className="mt-auto space-y-3 shrink-0 pt-4 border-t border-white/5">
         <button className="w-full flex items-center rounded-xl text-[#667070] hover:text-white hover:bg-white/5 transition-all gap-3.5 px-4 py-3">
           <Settings className="h-4.5 w-4.5 shrink-0" />
           <span className="text-[13px] font-bold">Sozlamalar</span>
+        </button>
+
+        <button 
+          onClick={handleLogout}
+          className="w-full flex items-center rounded-xl text-destructive/60 hover:text-destructive hover:bg-destructive/10 transition-all gap-3.5 px-4 py-3"
+        >
+          <LogOut className="h-4.5 w-4.5 shrink-0" />
+          <span className="text-[13px] font-bold">Chiqish</span>
         </button>
 
         <div className="bg-[#0a1a1a]/50 border border-white/5 rounded-2xl flex items-center justify-between p-3">
